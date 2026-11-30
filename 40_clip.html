@@ -397,18 +397,19 @@
     }
 
     /* =========================================
-       MAIN APP UI
+       MAIN APP UI & NAVBAR
        ========================================= */
     header {
       position: fixed;
       top: 0;
       width: 100%;
-      padding: 1rem 4%;
+      padding: 0.9rem 4%;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
       z-index: 100;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.85) 10%, rgba(0,0,0,0));
+      background: linear-gradient(to bottom, rgba(0,0,0,0.9) 15%, rgba(0,0,0,0));
       transition: background-color 0.3s ease;
     }
 
@@ -419,7 +420,8 @@
     .nav-left {
       display: flex;
       align-items: center;
-      gap: 2rem;
+      gap: 1.6rem;
+      min-width: 0;
     }
 
     .logo {
@@ -429,11 +431,12 @@
       letter-spacing: 3px;
       cursor: pointer;
       user-select: none;
+      flex-shrink: 0;
     }
 
     .nav-tags {
       display: flex;
-      gap: 1.2rem;
+      gap: 1rem;
       flex-wrap: wrap;
     }
 
@@ -442,14 +445,80 @@
       border: none;
       color: #e5e5e5;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       transition: color 0.2s;
+      white-space: nowrap;
     }
 
     .nav-tag-btn:hover, .nav-tag-btn.active {
       color: #fff;
       font-weight: 700;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    /* Search Bar in Navbar */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: rgba(20, 20, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 6px;
+      padding: 0.32rem 0.65rem;
+      transition: border-color 0.2s, background-color 0.2s, width 0.25s;
+      width: 220px;
+    }
+
+    .search-box:focus-within {
+      border-color: #fff;
+      background: rgba(15, 15, 15, 0.95);
+      width: 265px;
+    }
+
+    .search-icon {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-right: 0.45rem;
+      user-select: none;
+    }
+
+    .search-input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      width: 100%;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: #888;
+    }
+
+    .search-clear-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0 0.15rem;
+      display: none;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-block;
+    }
+
+    .search-clear-btn:hover {
+      color: #fff;
     }
 
     /* Top-Right Switch Profile Button */
@@ -519,6 +588,10 @@
       overflow: hidden;
     }
 
+    .hero.hidden-for-search {
+      display: none;
+    }
+
     .hero-bg-layer {
       position: absolute;
       inset: 0;
@@ -532,7 +605,6 @@
       opacity: 1;
     }
 
-    /* Layer 1: Blurred full-width ambient backdrop */
     .hero-bg-blur {
       position: absolute;
       inset: -35px;
@@ -542,7 +614,6 @@
       transform: scale(1.1);
     }
 
-    /* Layer 2: Centered actual <img> so the mask hugs the exact image edges */
     .hero-bg-sharp {
       position: absolute;
       top: 50%;
@@ -621,7 +692,7 @@
 
     .hero-buttons {
       display: flex;
-      gap: 0.9rem;
+      gap: 0.85rem;
       flex-wrap: wrap;
     }
 
@@ -646,11 +717,11 @@
       transform: scale(1.02);
     }
 
-    .btn-hero-next {
+    .btn-hero-secondary {
       background-color: rgba(109, 109, 110, 0.65);
       color: #fff;
       border: none;
-      padding: 0.75rem 1.4rem;
+      padding: 0.75rem 1.35rem;
       font-size: 1.02rem;
       font-weight: 600;
       font-family: inherit;
@@ -658,15 +729,23 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      transition: background-color 0.2s;
+      gap: 0.45rem;
+      transition: background-color 0.2s, transform 0.15s;
     }
 
-    .btn-hero-next:hover {
+    .btn-hero-secondary:hover {
       background-color: rgba(109, 109, 110, 0.4);
     }
 
-    /* Netflix-style Spotlight Indicator Bars (Bottom Right of Hero) */
+    .btn-hero-secondary.liked {
+      background-color: rgba(229, 9, 20, 0.85);
+    }
+
+    .btn-hero-secondary.liked:hover {
+      background-color: var(--netflix-red-hover);
+    }
+
+    /* Netflix-style Spotlight Indicator Bars */
     .hero-indicators {
       position: absolute;
       right: 4%;
@@ -705,6 +784,10 @@
       padding-bottom: 4rem;
     }
 
+    main.search-active {
+      margin-top: 90px;
+    }
+
     .row {
       margin-bottom: 2.5rem;
       padding: 0 4%;
@@ -718,7 +801,16 @@
       color: #e5e5e5;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
+    }
+
+    .row-count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
     }
 
     .row-wrapper {
@@ -851,6 +943,65 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.6);
     }
 
+    /* Watched Badge */
+    .watched-badge {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      background: rgba(20, 20, 20, 0.85);
+      border: 1px solid rgba(70, 211, 105, 0.75);
+      color: #46d369;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 0.18rem 0.5rem;
+      border-radius: 3px;
+      z-index: 3;
+    }
+
+    .series-badge + .watched-badge {
+      top: 2.35rem;
+    }
+
+    /* Favorite Heart Button on Cards */
+    .fav-btn {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(20, 20, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 1rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      opacity: 0.82;
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .clip-card:hover .fav-btn,
+    .fav-btn.active {
+      opacity: 1;
+    }
+
+    .fav-btn:hover {
+      transform: scale(1.15);
+      background: rgba(0, 0, 0, 0.9);
+      border-color: #fff;
+    }
+
+    .fav-btn.active {
+      background: rgba(229, 9, 20, 0.92);
+      border-color: var(--netflix-red);
+      color: #fff;
+    }
+
     .locked-pill {
       position: absolute;
       top: 0.65rem;
@@ -930,6 +1081,22 @@
       font-size: 1.15rem;
     }
 
+    .empty-state-box {
+      margin: 1rem 4%;
+      padding: 2.5rem 2rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state-box h3 {
+      color: #fff;
+      margin-bottom: 0.45rem;
+      font-size: 1.25rem;
+    }
+
     /* =========================================
        SERIES EPISODES MODAL
        ========================================= */
@@ -1006,6 +1173,12 @@
     .series-header-info {
       position: relative;
       z-index: 3;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
 
     .series-header-badge {
@@ -1112,6 +1285,20 @@
       font-size: 1.05rem;
       font-weight: 700;
       margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .ep-watched-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #46d369;
+      background: rgba(70, 211, 105, 0.14);
+      border: 1px solid rgba(70, 211, 105, 0.45);
+      padding: 0.1rem 0.45rem;
+      border-radius: 3px;
     }
 
     .episode-sub {
@@ -1161,6 +1348,7 @@
       display: flex;
       gap: 0.6rem;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .btn-modal {
@@ -1172,7 +1360,7 @@
       font-family: inherit;
       font-size: 0.9rem;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
       display: flex;
       align-items: center;
       gap: 0.4rem;
@@ -1180,6 +1368,19 @@
 
     .btn-modal:hover {
       background: #444;
+    }
+
+    .btn-modal.liked {
+      background: rgba(229, 9, 20, 0.88);
+      border-color: var(--netflix-red);
+      font-weight: 600;
+    }
+
+    .btn-modal.completed {
+      background: rgba(70, 211, 105, 0.2);
+      border-color: #46d369;
+      color: #46d369;
+      font-weight: 600;
     }
 
     .btn-close {
@@ -1203,7 +1404,6 @@
       position: relative;
     }
 
-    /* Full uncropped poster cover inside Video Player before Play */
     .player-poster-overlay {
       position: absolute;
       inset: 0;
@@ -1268,6 +1468,8 @@
       }
       .hero-indicators { bottom: 72px; }
       .nav-tags { display: none; }
+      .search-box { width: 150px; }
+      .search-box:focus-within { width: 185px; }
       .modal-header { flex-direction: column; align-items: flex-start; }
       .modal-controls { width: 100%; justify-content: flex-end; }
       .episode-thumb-box { width: 110px; }
@@ -1358,14 +1560,27 @@
   <!-- 3. Navbar -->
   <header id="navbar">
     <div class="nav-left">
-      <div class="logo" onclick="filterByTag('ALL')">MORANFLIX</div>
+      <div class="logo" onclick="resetFiltersAndSearch()">MORANFLIX</div>
       <nav class="nav-tags" id="nav-tags"></nav>
     </div>
-    <button class="switch-profile-btn" onclick="openProfileGate()" title="Switch Profile">
-      <span id="nav-avatar-slot"></span>
-      <span class="switch-profile-name" id="nav-profile-name">Guest</span>
-      <span class="switch-caret">▾</span>
-    </button>
+    <div class="nav-right">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Search titles, tags..."
+          oninput="handleSearchInput(this.value)"
+        />
+        <button id="search-clear-btn" class="search-clear-btn" onclick="clearSearch()" title="Clear search">✕</button>
+      </div>
+      <button class="switch-profile-btn" onclick="openProfileGate()" title="Switch Profile">
+        <span id="nav-avatar-slot"></span>
+        <span class="switch-profile-name" id="nav-profile-name">Guest</span>
+        <span class="switch-caret">▾</span>
+      </button>
+    </div>
   </header>
 
   <!-- 4. Hero Spotlight Section (Rotates through "Us" category) -->
@@ -1388,7 +1603,10 @@
         <button class="btn-play" id="hero-play-btn" onclick="playHeroSpotlight()">
           <span>▶</span> <span id="hero-play-label">Watch Now</span>
         </button>
-        <button class="btn-hero-next" id="hero-next-btn" onclick="advanceHeroSpotlight(1)" style="display: none;">
+        <button class="btn-hero-secondary" id="hero-fav-btn" onclick="toggleHeroFavorite()" style="display: none;">
+          ♡ Favorite
+        </button>
+        <button class="btn-hero-secondary" id="hero-next-btn" onclick="advanceHeroSpotlight(1)" style="display: none;">
           Next Spotlight ⏭
         </button>
       </div>
@@ -1406,9 +1624,12 @@
       <button class="series-close-btn" onclick="closeSeriesModal()">✕</button>
       <div class="series-banner" id="series-banner">
         <div class="series-header-info">
-          <div class="series-header-badge">MORANFLIX SERIES</div>
-          <h2 class="series-header-title" id="series-modal-title"></h2>
-          <div class="series-header-meta" id="series-modal-meta"></div>
+          <div>
+            <div class="series-header-badge">MORANFLIX SERIES</div>
+            <h2 class="series-header-title" id="series-modal-title"></h2>
+            <div class="series-header-meta" id="series-modal-meta"></div>
+          </div>
+          <button class="btn-hero-secondary" id="series-modal-fav-btn">♡ Favorite</button>
         </div>
       </div>
       <div class="episodes-container">
@@ -1426,6 +1647,8 @@
         <p id="modal-subtitle"></p>
       </div>
       <div class="modal-controls">
+        <button class="btn-modal" id="player-watched-btn" onclick="toggleActiveClipWatched()">✓ Watched</button>
+        <button class="btn-modal" id="player-fav-btn" onclick="toggleActiveClipFavorite()">♡ Favorite</button>
         <button class="btn-modal" onclick="toggleFullscreen()">⛶ Fullscreen</button>
         <button class="btn-modal" id="next-clip-btn" onclick="playNextInQueue()">Next Clip ⏭</button>
         <button class="btn-modal btn-close" onclick="closePlayerModal()">✕ Close</button>
@@ -1445,6 +1668,7 @@
     const DRIVE_ROOT_FOLDER = "https://drive.google.com/drive/folders/15mV44pjDJ7XgUePFp9JNTf591sFYMAd_?usp=drive_link";
     const CACHE_KEY = "moranflix_drive_index_v4";
     const LEGACY_CACHE_KEYS = ["moranflix_drive_index_v4", "moranflix_appdata_cache_v3", "moranflix_appdata_cache_v2", "moranflix_drive_index_v1"];
+    const USER_STATE_PREFIX = "moranflix_user_state_v3_";
     const MORAN_PIN = "311208";
     const HERO_ROTATE_MS = 7000;
 
@@ -1452,6 +1676,7 @@
     let activePlaylist = [];
     let activeQueueIndex = 0;
     let currentFilterTag = "ALL";
+    let searchQuery = "";
     let introTimer = null;
     let pendingEmbedUrl = "";
     let resolvedProfiles = [];
@@ -1501,6 +1726,159 @@
     };
 
     /* =========================================
+       FAVORITES & WATCHED STATE (PER PROFILE)
+       ========================================= */
+    function getProfileStorageKey() {
+      const prof = resolvedProfiles[activeProfileIndex];
+      const name = prof ? prof.name.trim().toLowerCase() : 'guest';
+      return USER_STATE_PREFIX + name;
+    }
+
+    function getUserActivity() {
+      try {
+        const raw = localStorage.getItem(getProfileStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
+            watchedClips: Array.isArray(parsed.watchedClips) ? parsed.watchedClips : []
+          };
+        }
+      } catch (_) {}
+      return { favorites: [], watchedClips: [] };
+    }
+
+    function saveUserActivity(state) {
+      try {
+        localStorage.setItem(getProfileStorageKey(), JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function getItemKey(item) {
+      return `${item.type}:${item.title.trim().toLowerCase()}`;
+    }
+
+    function getClipParentKey(clip) {
+      return clip.seriesName
+        ? `series:${clip.seriesName.trim().toLowerCase()}`
+        : `single:${clip.title.trim().toLowerCase()}`;
+    }
+
+    function getClipUniqueId(clip) {
+      return clip.seriesName
+        ? `ep:${clip.seriesName.trim().toLowerCase()}:${clip.title.trim().toLowerCase()}`
+        : `single:${clip.title.trim().toLowerCase()}`;
+    }
+
+    function isItemFavorite(item) {
+      return getUserActivity().favorites.includes(getItemKey(item));
+    }
+
+    function isClipWatched(clip, activity = getUserActivity()) {
+      return activity.watchedClips.includes(getClipUniqueId(clip));
+    }
+
+    function isItemWatched(item, activity = getUserActivity()) {
+      if (item.type === 'series') {
+        return Array.isArray(item.episodes) &&
+          item.episodes.length > 0 &&
+          item.episodes.every(ep => isClipWatched(ep, activity));
+      }
+      return isClipWatched(item.clip, activity);
+    }
+
+    function toggleFavoriteByCatalogIndex(index, event) {
+      if (event) event.stopPropagation();
+      const item = catalogItems[index];
+      if (!item) return;
+
+      if (isHiddenGemItem(item) && !isMoranUnlocked()) {
+        openRestrictedModal();
+        return;
+      }
+
+      const state = getUserActivity();
+      const key = getItemKey(item);
+      const pos = state.favorites.indexOf(key);
+      if (pos >= 0) {
+        state.favorites.splice(pos, 1);
+      } else {
+        state.favorites.unshift(key);
+      }
+      saveUserActivity(state);
+
+      updateHeroFavoriteButton();
+      updatePlayerFavoriteButton();
+      renderRows(currentFilterTag);
+    }
+
+    function markClipWatched(clip) {
+      if (!clip) return;
+      const state = getUserActivity();
+      const clipId = getClipUniqueId(clip);
+
+      if (!state.watchedClips.includes(clipId)) {
+        state.watchedClips.push(clipId);
+        saveUserActivity(state);
+      }
+      updatePlayerWatchedButton();
+      renderRows(currentFilterTag);
+    }
+
+    function unmarkClipWatched(clip) {
+      if (!clip) return;
+      const state = getUserActivity();
+      const clipId = getClipUniqueId(clip);
+
+      state.watchedClips = state.watchedClips.filter(id => id !== clipId);
+      saveUserActivity(state);
+      updatePlayerWatchedButton();
+      renderRows(currentFilterTag);
+    }
+
+    /* =========================================
+       SEARCH & FILTERING
+       ========================================= */
+    function handleSearchInput(val) {
+      searchQuery = val || "";
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('visible', searchQuery.trim().length > 0);
+      }
+
+      const isSearching = searchQuery.trim().length > 0;
+      document.getElementById('hero-section').classList.toggle('hidden-for-search', isSearching);
+      document.getElementById('rows-container').classList.toggle('search-active', isSearching);
+
+      renderRows(currentFilterTag);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      handleSearchInput('');
+    }
+
+    function resetFiltersAndSearch() {
+      clearSearch();
+      filterByTag('ALL');
+    }
+
+    function itemMatchesSearch(item, qLower) {
+      if (!qLower) return true;
+      if (item.title.toLowerCase().includes(qLower)) return true;
+      if ((item.subtitle || '').toLowerCase().includes(qLower)) return true;
+      if ((item.tags || []).some(t => t.toLowerCase().includes(qLower))) return true;
+      if (item.type === 'series' && Array.isArray(item.episodes)) {
+        return item.episodes.some(ep =>
+          ep.title.toLowerCase().includes(qLower) ||
+          (ep.subtitle || '').toLowerCase().includes(qLower)
+        );
+      }
+      return false;
+    }
+
+    /* =========================================
        HERO SPOTLIGHT CAROUSEL ("US" CATEGORY)
        ========================================= */
     function setHeroBackground(imageUrl) {
@@ -1517,6 +1895,25 @@
         currentLayer.classList.remove('active');
         activeBgLayer = nextLayerIndex;
       });
+    }
+
+    function updateHeroFavoriteButton() {
+      const favBtn = document.getElementById('hero-fav-btn');
+      if (!favBtn || !spotlightItems || spotlightItems.length === 0) {
+        if (favBtn) favBtn.style.display = 'none';
+        return;
+      }
+      const entry = spotlightItems[currentSpotlightIndex % spotlightItems.length];
+      const liked = isItemFavorite(entry.item);
+      favBtn.style.display = 'flex';
+      favBtn.classList.toggle('liked', liked);
+      favBtn.textContent = liked ? '♥ Favorited' : '♡ Favorite';
+    }
+
+    function toggleHeroFavorite() {
+      if (!spotlightItems || spotlightItems.length === 0) return;
+      const entry = spotlightItems[currentSpotlightIndex % spotlightItems.length];
+      toggleFavoriteByCatalogIndex(entry.catalogIndex);
     }
 
     function buildHeroSpotlightPool() {
@@ -1560,6 +1957,7 @@
           document.getElementById('hero-desc').textContent = fallbackHeroConfig.description;
           document.getElementById('hero-play-label').textContent = "Play First Clip";
         }
+        updateHeroFavoriteButton();
         return;
       }
 
@@ -1573,6 +1971,7 @@
           : (fallbackHeroConfig ? fallbackHeroConfig.resolvedBannerUrl : '');
         setHeroBackground(bgUrl);
 
+        const watchedMark = isItemWatched(item) ? ' • ✓ Watched' : '';
         document.getElementById('hero-badge').textContent = isSeries
           ? "FEATURED IN US • ORIGINAL SERIES"
           : "FEATURED IN US • MORANFLIX SPOTLIGHT";
@@ -1580,14 +1979,15 @@
 
         const tagsLabel = (item.tags || []).join(' • ');
         document.getElementById('hero-meta').textContent = isSeries
-          ? `${item.episodes.length} Episodes • ${tagsLabel} • HD`
-          : `99% Match • ${tagsLabel} • HD`;
+          ? `${item.episodes.length} Episodes • ${tagsLabel} • HD${watchedMark}`
+          : `99% Match • ${tagsLabel} • HD${watchedMark}`;
 
         document.getElementById('hero-desc').textContent = isSeries
           ? `Relive every chapter of "${item.title}" — ${item.episodes.length} unforgettable episodes made just for you.`
           : (item.subtitle || "A special moment from our journey together — press Play to watch now.");
 
         document.getElementById('hero-play-label').textContent = isSeries ? "View Episodes" : "Watch Now";
+        updateHeroFavoriteButton();
 
         document.querySelectorAll('.hero-dot').forEach((dot, dIdx) => {
           dot.classList.toggle('active', dIdx === (idx % spotlightItems.length));
@@ -1627,7 +2027,8 @@
         const playerOpen = document.getElementById('player-modal').classList.contains('open');
         const seriesOpen = document.getElementById('series-modal').classList.contains('open');
         const gateOpen = !document.getElementById('profile-gate').classList.contains('hidden');
-        if (!playerOpen && !seriesOpen && !gateOpen) {
+        const isSearching = searchQuery.trim().length > 0;
+        if (!playerOpen && !seriesOpen && !gateOpen && !isSearching) {
           currentSpotlightIndex = (currentSpotlightIndex + 1) % spotlightItems.length;
           renderHeroSpotlight(currentSpotlightIndex, true);
         }
@@ -1896,7 +2297,6 @@
         return trimmed;
       }
       const cleanName = trimmed.replace(/^\.?\//, '').toLowerCase();
-      // Local repo asset (moran.jpg) loads directly from GitHub Pages
       if (cleanName === 'moran.jpg') {
         return 'moran.jpg';
       }
@@ -2015,7 +2415,6 @@
       let localProfiles = null;
       let localCsv = null;
 
-      // 1. Load profiles.json and content.csv directly from GitHub Pages
       try {
         const [profRes, csvRes] = await Promise.all([
           fetch(`profiles.json?t=${Date.now()}`),
@@ -2027,14 +2426,12 @@
         console.warn('Local repo config fetch warning:', err);
       }
 
-      // Render immediately using cached Drive index while fresh index loads
       const cachedIndex = getCachedIndex();
       const initialIndex = { ...BUILTIN_DRIVE_INDEX, ...(cachedIndex || {}) };
       if (localCsv || localProfiles) {
         applyState(localProfiles, localCsv, initialIndex);
       }
 
-      // 2. Fetch fresh video & thumbnail File IDs from Google Drive
       try {
         const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`);
         if (!res.ok) throw new Error(`Apps Script HTTP ${res.status}`);
@@ -2076,7 +2473,10 @@
     function buildNavTags() {
       const nav = document.getElementById('nav-tags');
       const tags = getAllUniqueTags();
-      nav.innerHTML = `<button class="nav-tag-btn ${currentFilterTag === 'ALL' ? 'active' : ''}" data-tag="ALL" onclick="filterByTag('ALL')">All</button>`;
+      nav.innerHTML = `
+        <button class="nav-tag-btn ${currentFilterTag === 'ALL' ? 'active' : ''}" data-tag="ALL" onclick="filterByTag('ALL')">All</button>
+        <button class="nav-tag-btn ${currentFilterTag === 'FAVORITES' ? 'active' : ''}" data-tag="FAVORITES" onclick="filterByTag('FAVORITES')">♥ Favorites</button>
+      `;
       tags.forEach(tag => {
         const activeClass = currentFilterTag === tag ? 'active' : '';
         nav.innerHTML += `<button class="nav-tag-btn ${activeClass}" data-tag="${tag}" onclick="filterByTag('${tag}')">${tag}</button>`;
@@ -2106,90 +2506,158 @@
       return `<img ${classAttr} src="${primaryUrl}" alt="${altText}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';}else{this.remove();}" />`;
     }
 
+    function buildCardHtml(item, moranAccess, activity) {
+      const tagsText = (item.tags || []).join(' • ');
+      const isLocked = isHiddenGemItem(item) && !moranAccess;
+      const isSeries = item.type === 'series';
+      const liked = !isLocked && isItemFavorite(item);
+      const watched = !isLocked && isItemWatched(item);
+
+      const imgHtml = isLocked
+        ? ''
+        : buildImgTag(item.thumbFileId, item.title, 800, 'clip-thumb');
+
+      const badgeHtml = isSeries
+        ? `<div class="series-badge">Series • ${item.episodes.length} Episodes</div>`
+        : '';
+
+      const watchedBadgeHtml = watched
+        ? `<div class="watched-badge">✓ Watched</div>`
+        : '';
+
+      const topRightHtml = isLocked
+        ? `<div class="locked-pill">🔒 Moran Only</div>`
+        : `<button class="fav-btn ${liked ? 'active' : ''}" onclick="toggleFavoriteByCatalogIndex(${item.originalIndex}, event)" title="${liked ? 'Remove from Favorites' : 'Add to Favorites'}">${liked ? '♥' : '♡'}</button>`;
+
+      const subText = isLocked
+        ? 'Locked • Moran Only'
+        : (isSeries ? `${item.episodes.length} Episodes` : (item.subtitle || ''));
+
+      const centerIcon = isLocked ? '🔒' : (isSeries ? '☰' : '▶');
+
+      return `
+        <div class="clip-card ${isLocked ? 'locked-card' : ''}" onclick="handleCardClick(${item.originalIndex})">
+          ${badgeHtml}
+          ${watchedBadgeHtml}
+          ${topRightHtml}
+          ${imgHtml}
+          <div class="play-icon-badge">${centerIcon}</div>
+          <div class="clip-overlay">
+            <div class="clip-title">${item.title}</div>
+            <div class="clip-sub">${subText}</div>
+            <div class="clip-tags">${tagsText}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function appendRowSection(container, titleText, itemsList, isGridView, moranAccess, activity, lockIconHtml = '', showCount = false) {
+      if (!itemsList || itemsList.length === 0) return;
+
+      const rowEl = document.createElement('section');
+      rowEl.className = 'row';
+
+      const cardsHtml = itemsList.map(item => buildCardHtml(item, moranAccess, activity)).join('');
+      const scrollerClass = isGridView ? 'row-scroller grid-view' : 'row-scroller';
+      const arrowsHtml = isGridView
+        ? ''
+        : `<button class="scroll-arrow left" onclick="scrollRow(this, -1)" aria-label="Scroll left">‹</button>
+           <button class="scroll-arrow right" onclick="scrollRow(this, 1)" aria-label="Scroll right">›</button>`;
+      const countPill = showCount ? `<span class="row-count-pill">${itemsList.length}</span>` : '';
+
+      rowEl.innerHTML = `
+        <h2 class="row-title">${titleText}${lockIconHtml}${countPill}</h2>
+        <div class="row-wrapper">
+          ${arrowsHtml}
+          <div class="${scrollerClass}">${cardsHtml}</div>
+        </div>
+      `;
+      container.appendChild(rowEl);
+    }
+
     function renderRows(filterTag) {
       const container = document.getElementById('rows-container');
       container.innerHTML = '';
 
       const moranAccess = isMoranUnlocked();
-      const isSingleCategory = filterTag !== 'ALL';
-      const tagsToRender = isSingleCategory ? [filterTag] : getAllUniqueTags();
+      const activity = getUserActivity();
+      const qLower = searchQuery.trim().toLowerCase();
+      const indexedCatalog = catalogItems.map((item, index) => ({ ...item, originalIndex: index }));
 
-      if (tagsToRender.length === 0 && catalogItems.length > 0) {
+      // 1. Live Search Results Mode
+      if (qLower.length > 0) {
+        const matches = indexedCatalog.filter(item => {
+          if (!itemMatchesSearch(item, qLower)) return false;
+          if (filterTag === 'FAVORITES') return (moranAccess || !isHiddenGemItem(item)) && isItemFavorite(item);
+          if (filterTag !== 'ALL') return (item.tags || []).includes(filterTag);
+          return true;
+        });
+
+        if (matches.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state-box">
+              <h3>No matches found for "${searchQuery}"</h3>
+              <p>Try searching for another name, trip, or category.</p>
+            </div>
+          `;
+        } else {
+          appendRowSection(container, `Search Results for "${searchQuery}"`, matches, true, moranAccess, activity, '', true);
+        }
+        return;
+      }
+
+      // 2. Dedicated Favorites Tab View
+      if (filterTag === 'FAVORITES') {
+        const favItems = activity.favorites
+          .map(key => indexedCatalog.find(item => getItemKey(item) === key))
+          .filter(item => item && (moranAccess || !isHiddenGemItem(item)));
+
+        if (favItems.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state-box">
+              <h3>Your Favorites list is empty</h3>
+              <p>Click the ♥ heart icon on any video or series to save it here.</p>
+            </div>
+          `;
+        } else {
+          appendRowSection(container, '♥ My Favorites', favItems, true, moranAccess, activity, '', true);
+        }
+        return;
+      }
+
+      // 3. Home ("ALL") View: My Favorites + Category Rows
+      const isSingleCategory = filterTag !== 'ALL';
+      if (!isSingleCategory) {
+        const favItems = activity.favorites
+          .map(key => indexedCatalog.find(item => getItemKey(item) === key))
+          .filter(item => item && (moranAccess || !isHiddenGemItem(item)));
+
+        if (favItems.length > 0) {
+          appendRowSection(container, '♥ My Favorites', favItems, false, moranAccess, activity, '', true);
+        }
+      }
+
+      const tagsToRender = isSingleCategory ? [filterTag] : getAllUniqueTags();
+      if (tagsToRender.length === 0 && indexedCatalog.length > 0) {
         tagsToRender.push('All Wishes');
       }
 
       tagsToRender.forEach(tag => {
-        const matchingItems = catalogItems
-          .map((item, index) => ({ ...item, originalIndex: index }))
-          .filter(item => {
-            if (tag === 'All Wishes') return true;
-            const itemTags = item.tags || [];
-            if (!isSingleCategory) {
-              return itemTags[0] === tag;
-            }
-            return itemTags.includes(tag);
-          });
+        const matchingItems = indexedCatalog.filter(item => {
+          if (tag === 'All Wishes') return true;
+          const itemTags = item.tags || [];
+          if (!isSingleCategory) {
+            return itemTags[0] === tag;
+          }
+          return itemTags.includes(tag);
+        });
 
         if (matchingItems.length === 0) return;
 
         const isHiddenGemsRow = tag.trim().toLowerCase() === "hidden gems";
         const rowLockIcon = (isHiddenGemsRow && !moranAccess) ? ' <span style="font-size:1rem;">🔒</span>' : '';
 
-        const rowEl = document.createElement('section');
-        rowEl.className = 'row';
-
-        const cardsHtml = matchingItems.map(item => {
-          const tagsText = (item.tags || []).join(' • ');
-          const isLocked = isHiddenGemItem(item) && !moranAccess;
-          const isSeries = item.type === 'series';
-
-          const imgHtml = isLocked
-            ? ''
-            : buildImgTag(item.thumbFileId, item.title, 800, 'clip-thumb');
-
-          const badgeHtml = isSeries
-            ? `<div class="series-badge">Series • ${item.episodes.length} Episodes</div>`
-            : '';
-
-          const lockedPillHtml = isLocked
-            ? `<div class="locked-pill">🔒 Moran Only</div>`
-            : '';
-
-          const subText = isLocked
-            ? 'Locked • Moran Only'
-            : (isSeries ? `${item.episodes.length} Episodes` : (item.subtitle || ''));
-
-          const centerIcon = isLocked ? '🔒' : (isSeries ? '☰' : '▶');
-
-          return `
-            <div class="clip-card ${isLocked ? 'locked-card' : ''}" onclick="handleCardClick(${item.originalIndex})">
-              ${badgeHtml}
-              ${lockedPillHtml}
-              ${imgHtml}
-              <div class="play-icon-badge">${centerIcon}</div>
-              <div class="clip-overlay">
-                <div class="clip-title">${item.title}</div>
-                <div class="clip-sub">${subText}</div>
-                <div class="clip-tags">${tagsText}</div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        const scrollerClass = isSingleCategory ? 'row-scroller grid-view' : 'row-scroller';
-        const arrowsHtml = isSingleCategory
-          ? ''
-          : `<button class="scroll-arrow left" onclick="scrollRow(this, -1)" aria-label="Scroll left">‹</button>
-             <button class="scroll-arrow right" onclick="scrollRow(this, 1)" aria-label="Scroll right">›</button>`;
-
-        rowEl.innerHTML = `
-          <h2 class="row-title">${tag}${rowLockIcon}</h2>
-          <div class="row-wrapper">
-            ${arrowsHtml}
-            <div class="${scrollerClass}">${cardsHtml}</div>
-          </div>
-        `;
-        container.appendChild(rowEl);
+        appendRowSection(container, tag, matchingItems, isSingleCategory, moranAccess, activity, rowLockIcon, false);
       });
     }
 
@@ -2223,9 +2691,25 @@
         return;
       }
 
+      const activity = getUserActivity();
       document.getElementById('series-modal-title').textContent = seriesItem.title;
       document.getElementById('series-modal-meta').textContent =
         `${seriesItem.episodes.length} Episodes • ${(seriesItem.tags || []).join(' • ')}`;
+
+      const catalogIdx = catalogItems.findIndex(i => i.type === 'series' && i.title === seriesItem.title);
+      const seriesFavBtn = document.getElementById('series-modal-fav-btn');
+      const refreshSeriesFavBtn = () => {
+        const liked = isItemFavorite(seriesItem);
+        seriesFavBtn.classList.toggle('liked', liked);
+        seriesFavBtn.textContent = liked ? '♥ Favorited' : '♡ Favorite';
+      };
+      refreshSeriesFavBtn();
+      seriesFavBtn.onclick = () => {
+        if (catalogIdx >= 0) {
+          toggleFavoriteByCatalogIndex(catalogIdx);
+          refreshSeriesFavBtn();
+        }
+      };
 
       const bannerEl = document.getElementById('series-banner');
       if (seriesItem.thumbFileId) {
@@ -2237,6 +2721,7 @@
       const listEl = document.getElementById('episodes-list');
       listEl.innerHTML = seriesItem.episodes.map((ep, idx) => {
         const thumbHtml = buildImgTag(ep.thumbFileId, ep.title, 400);
+        const epWatchedHtml = isClipWatched(ep, activity) ? `<span class="ep-watched-tag">✓ Watched</span>` : '';
 
         return `
           <div class="episode-row" onclick="playSeriesEpisode('${seriesItem.title.replace(/'/g, "\\'")}', ${idx})">
@@ -2246,7 +2731,7 @@
               <div class="episode-play-mini">▶</div>
             </div>
             <div class="episode-details">
-              <div class="episode-title">${ep.title}</div>
+              <div class="episode-title">${ep.title} ${epWatchedHtml}</div>
               <div class="episode-sub">${ep.subtitle || `Episode ${idx + 1}`}</div>
             </div>
           </div>
@@ -2273,6 +2758,54 @@
     /* =========================================
        VIDEO PLAYER MODAL FUNCTIONS
        ========================================= */
+    function updatePlayerFavoriteButton() {
+      const btn = document.getElementById('player-fav-btn');
+      const clip = activePlaylist[activeQueueIndex];
+      if (!btn || !clip) return;
+
+      const parentKey = getClipParentKey(clip);
+      const parentItem = catalogItems.find(item => getItemKey(item) === parentKey);
+      if (!parentItem) {
+        btn.style.display = 'none';
+        return;
+      }
+
+      const liked = isItemFavorite(parentItem);
+      btn.style.display = 'flex';
+      btn.classList.toggle('liked', liked);
+      btn.textContent = liked ? '♥ Favorited' : '♡ Favorite';
+    }
+
+    function updatePlayerWatchedButton() {
+      const btn = document.getElementById('player-watched-btn');
+      const clip = activePlaylist[activeQueueIndex];
+      if (!btn || !clip) return;
+
+      const done = isClipWatched(clip);
+      btn.classList.toggle('completed', done);
+      btn.textContent = done ? '✓ Watched' : 'Mark Watched';
+    }
+
+    function toggleActiveClipFavorite() {
+      const clip = activePlaylist[activeQueueIndex];
+      if (!clip) return;
+      const parentKey = getClipParentKey(clip);
+      const catalogIdx = catalogItems.findIndex(item => getItemKey(item) === parentKey);
+      if (catalogIdx >= 0) {
+        toggleFavoriteByCatalogIndex(catalogIdx);
+      }
+    }
+
+    function toggleActiveClipWatched() {
+      const clip = activePlaylist[activeQueueIndex];
+      if (!clip) return;
+      if (isClipWatched(clip)) {
+        unmarkClipWatched(clip);
+      } else {
+        markClipWatched(clip);
+      }
+    }
+
     function openPlayerWithQueue(queue, startIndex, isSeriesPlayback) {
       if (!queue || queue.length === 0) return;
       activePlaylist = queue;
@@ -2292,6 +2825,8 @@
       const prefix = clip.seriesName ? `${clip.seriesName} • ` : '';
       document.getElementById('modal-title').textContent = prefix + clip.title;
       document.getElementById('modal-subtitle').textContent = clip.subtitle || '';
+      updatePlayerFavoriteButton();
+      updatePlayerWatchedButton();
 
       pendingEmbedUrl = clip.videoFileId
         ? `https://drive.google.com/file/d/${clip.videoFileId}/preview?autoplay=1`
@@ -2322,6 +2857,10 @@
     }
 
     function startVideoPlayback() {
+      const clip = activePlaylist[activeQueueIndex];
+      if (clip) {
+        markClipWatched(clip);
+      }
       document.getElementById('player-poster-overlay').classList.remove('visible');
       document.getElementById('video-frame').src = pendingEmbedUrl;
     }
@@ -2331,6 +2870,12 @@
       document.getElementById('player-poster-overlay').classList.remove('visible');
       document.getElementById('video-frame').src = '';
       pendingEmbedUrl = '';
+
+      if (document.getElementById('series-modal').classList.contains('open')) {
+        const seriesTitle = document.getElementById('series-modal-title').textContent;
+        const seriesItem = catalogItems.find(i => i.type === 'series' && i.title === seriesTitle);
+        if (seriesItem) openSeriesModal(seriesItem);
+      }
     }
 
     function playFirstItem() {
@@ -2374,6 +2919,8 @@
           closePlayerModal();
         } else if (document.getElementById('series-modal').classList.contains('open')) {
           closeSeriesModal();
+        } else if (searchQuery.trim().length > 0) {
+          clearSearch();
         }
       }
       if ((e.key === 'Enter' || e.key === ' ') && document.getElementById('start-experience-btn').style.display !== 'none') {
