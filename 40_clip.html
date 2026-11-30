@@ -7,6 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Leaflet Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --bg-color: #141414;
@@ -1098,7 +1101,7 @@
     }
 
     /* =========================================
-       SERIES EPISODES MODAL
+       SERIES EPISODES MODAL + INTERACTIVE TRIP MAP
        ========================================= */
     #series-modal {
       position: fixed;
@@ -1118,7 +1121,7 @@
 
     .series-dialog {
       width: 100%;
-      max-width: 880px;
+      max-width: 920px;
       background-color: #181818;
       border-radius: 10px;
       overflow: hidden;
@@ -1144,18 +1147,19 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(to top, #181818 5%, rgba(24,24,24,0.35) 65%, rgba(0,0,0,0.5) 100%);
+      pointer-events: none;
     }
 
     .series-close-btn {
       position: absolute;
       top: 1.2rem;
       right: 1.2rem;
-      z-index: 5;
+      z-index: 500;
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: rgba(20, 20, 20, 0.85);
-      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(20, 20, 20, 0.88);
+      border: 1px solid rgba(255,255,255,0.35);
       color: #fff;
       font-size: 1.1rem;
       cursor: pointer;
@@ -1200,6 +1204,143 @@
       color: #46d369;
       font-weight: 600;
       font-size: 0.95rem;
+    }
+
+    /* Interactive Trip Map Stage */
+    #trip-map-wrapper {
+      display: none;
+      position: relative;
+      height: 340px;
+      width: 100%;
+      background: #0d0d0d;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #trip-map-wrapper.active {
+      display: block;
+    }
+
+    #trip-leaflet-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .trip-map-overlay-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 400;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .trip-map-hint {
+      background: rgba(18, 18, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: #e5e5e5;
+      pointer-events: auto;
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-map-overview {
+      background: rgba(20, 20, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 0.42rem 0.9rem;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-map-overview:hover {
+      background: var(--netflix-red);
+      border-color: var(--netflix-red);
+    }
+
+    /* Pulsing Leaflet Pins */
+    .trip-pin-country {
+      background: var(--netflix-red);
+      border: 2.5px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 14px rgba(229, 9, 20, 0.95);
+      transition: transform 0.2s;
+    }
+
+    .trip-pin-country.selected {
+      transform: scale(1.3);
+      background: #ff2a35;
+    }
+
+    .trip-pin-city {
+      background: #ffffff;
+      border: 2.5px solid var(--netflix-red);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .leaflet-tooltip.trip-dark-tooltip {
+      background: rgba(20, 20, 20, 0.92);
+      border: 1px solid rgba(229, 9, 20, 0.7);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+    }
+
+    .leaflet-tooltip.trip-dark-tooltip::before {
+      border-top-color: rgba(229, 9, 20, 0.7);
+    }
+
+    /* Season Selector Pills (Countries) */
+    .season-selector-bar {
+      display: none;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      padding: 1.2rem 2rem 0.2rem;
+    }
+
+    .season-selector-bar.active {
+      display: flex;
+    }
+
+    .season-pill-btn {
+      background: #242424;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #d4d4d4;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .season-pill-btn:hover {
+      border-color: #fff;
+      color: #fff;
+    }
+
+    .season-pill-btn.active {
+      background: var(--netflix-red);
+      border-color: var(--netflix-red);
+      color: #fff;
     }
 
     .episodes-container {
@@ -1459,6 +1600,144 @@
       border: none;
     }
 
+    /* =========================================
+       TRIP PHOTO SLIDESHOW PLAYER MODAL
+       ========================================= */
+    #photo-player-modal {
+      position: fixed;
+      inset: 0;
+      background-color: #050505;
+      z-index: 2600;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.2rem 2rem;
+      user-select: none;
+    }
+
+    #photo-player-modal.open {
+      display: flex;
+    }
+
+    .photo-player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      z-index: 10;
+    }
+
+    .photo-player-title h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .photo-player-title p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .photo-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0.8rem 0;
+      border-radius: 8px;
+      background: #0b0b0b;
+    }
+
+    #photo-stage-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+      transition: opacity 0.35s ease;
+    }
+
+    #photo-stage-img.ken-burns {
+      animation: kenBurnsZoom 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes kenBurnsZoom {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+
+    .photo-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(20, 20, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 1.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+      z-index: 5;
+    }
+
+    .photo-nav-arrow:hover {
+      background: var(--netflix-red);
+      border-color: var(--netflix-red);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .photo-nav-arrow.prev { left: 16px; }
+    .photo-nav-arrow.next { right: 16px; }
+
+    .photo-player-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      z-index: 10;
+    }
+
+    .photo-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .photo-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--netflix-red);
+      transition: width 0.25s ease;
+    }
+
+    .photo-controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .photo-controls-left, .photo-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .photo-counter {
+      font-size: 0.9rem;
+      color: #d4d4d4;
+      font-weight: 600;
+      margin-left: 0.4rem;
+    }
+
     @media (max-width: 768px) {
       .clip-card { flex: 0 0 210px; }
       .hero { height: 68vh; }
@@ -1479,6 +1758,9 @@
       .profiles-grid { gap: 1.5rem; }
       .profile-avatar, .default-avatar-box { width: 130px; height: 130px; }
       .switch-profile-name { display: none; }
+      #trip-map-wrapper { height: 260px; }
+      #photo-player-modal { padding: 0.8rem 1rem; }
+      .photo-nav-arrow { width: 40px; height: 40px; font-size: 1.3rem; }
     }
   </style>
 </head>
@@ -1618,10 +1900,12 @@
   <!-- 5. Dynamic Categories -->
   <main id="rows-container"></main>
 
-  <!-- 6. Series Episodes Modal -->
+  <!-- 6. Series Episodes Modal (Supports both Video Series & Interactive Trip Map Series) -->
   <div id="series-modal" onclick="if(event.target === this) closeSeriesModal()">
     <div class="series-dialog">
       <button class="series-close-btn" onclick="closeSeriesModal()">✕</button>
+
+      <!-- Standard Series Banner (hidden when Trip Map is active) -->
       <div class="series-banner" id="series-banner">
         <div class="series-header-info">
           <div>
@@ -1632,8 +1916,21 @@
           <button class="btn-hero-secondary" id="series-modal-fav-btn">♡ Favorite</button>
         </div>
       </div>
+
+      <!-- Interactive Dark Map Stage (shown for Asia Trip) -->
+      <div id="trip-map-wrapper">
+        <div id="trip-leaflet-map"></div>
+        <div class="trip-map-overlay-bar">
+          <div class="trip-map-hint" id="trip-map-hint">🗺️ Click a country or city pin on the map to explore</div>
+          <button class="btn-map-overview" onclick="resetTripMapOverview()">🌏 Full Route View</button>
+        </div>
+      </div>
+
+      <!-- Season / Country Selector Pills -->
+      <div class="season-selector-bar" id="season-selector-bar"></div>
+
       <div class="episodes-container">
-        <div class="episodes-heading">Episodes</div>
+        <div class="episodes-heading" id="episodes-heading">Episodes</div>
         <div id="episodes-list"></div>
       </div>
     </div>
@@ -1663,6 +1960,42 @@
     </div>
   </div>
 
+  <!-- 8. Interactive Photo Slideshow Player Modal (for Trip Cities) -->
+  <div id="photo-player-modal">
+    <div class="photo-player-top">
+      <div class="photo-player-title">
+        <h2 id="photo-modal-title"></h2>
+        <p id="photo-modal-subtitle"></p>
+      </div>
+      <div class="modal-controls">
+        <button class="btn-modal" id="photo-watched-btn" onclick="toggleActivePhotoEpisodeWatched()">✓ Watched</button>
+        <button class="btn-modal" id="photo-next-city-btn" onclick="playNextTripCity()">Next City ⏭</button>
+        <button class="btn-modal btn-close" onclick="closePhotoPlayer()">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="photo-stage" id="photo-stage">
+      <button class="photo-nav-arrow prev" onclick="stepPhoto(-1)" aria-label="Previous photo">‹</button>
+      <img id="photo-stage-img" class="ken-burns" src="" alt="" />
+      <button class="photo-nav-arrow next" onclick="stepPhoto(1)" aria-label="Next photo">›</button>
+    </div>
+
+    <div class="photo-player-bottom">
+      <div class="photo-progress-track" onclick="scrubPhotoProgress(event)">
+        <div class="photo-progress-fill" id="photo-progress-fill"></div>
+      </div>
+      <div class="photo-controls-row">
+        <div class="photo-controls-left">
+          <button class="btn-modal" id="photo-autoplay-btn" onclick="togglePhotoAutoplay()">⏸ Pause Slideshow</button>
+          <span class="photo-counter" id="photo-counter">1 / 1</span>
+        </div>
+        <div class="photo-controls-right">
+          <span style="font-size: 0.82rem; color: #888;">Use ← → arrow keys or Space</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwATotFt2Qaki4zlEa7FoWX_2wtSwZrOfg4IocrRvob__qlZbnKJIDNwPR8fPaekllM4Q/exec";
     const DRIVE_ROOT_FOLDER = "https://drive.google.com/drive/folders/15mV44pjDJ7XgUePFp9JNTf591sFYMAd_?usp=drive_link";
@@ -1689,6 +2022,17 @@
     let currentSpotlightIndex = 0;
     let heroRotationTimer = null;
     let activeBgLayer = 0;
+
+    // Interactive Trip Map & Photo Slideshow state
+    let tripJsonData = null;
+    let tripLeafletMap = null;
+    let tripRouteLayer = null;
+    let tripMarkersLayer = null;
+    let activeTripSeasonIdx = 0;
+    let activePhotoEpisode = null;
+    let activePhotoIdx = 0;
+    let photoAutoplayTimer = null;
+    let isPhotoAutoplaying = true;
 
     const DEFAULT_HERO = {
       profileName: "Moran",
@@ -1779,7 +2123,7 @@
     }
 
     function isItemWatched(item, activity = getUserActivity()) {
-      if (item.type === 'series') {
+      if (item.type === 'series' || item.type === 'trip_series') {
         return Array.isArray(item.episodes) &&
           item.episodes.length > 0 &&
           item.episodes.every(ep => isClipWatched(ep, activity));
@@ -1822,6 +2166,7 @@
         saveUserActivity(state);
       }
       updatePlayerWatchedButton();
+      updatePhotoWatchedButton();
       renderRows(currentFilterTag);
     }
 
@@ -1833,6 +2178,7 @@
       state.watchedClips = state.watchedClips.filter(id => id !== clipId);
       saveUserActivity(state);
       updatePlayerWatchedButton();
+      updatePhotoWatchedButton();
       renderRows(currentFilterTag);
     }
 
@@ -1869,17 +2215,18 @@
       if (item.title.toLowerCase().includes(qLower)) return true;
       if ((item.subtitle || '').toLowerCase().includes(qLower)) return true;
       if ((item.tags || []).some(t => t.toLowerCase().includes(qLower))) return true;
-      if (item.type === 'series' && Array.isArray(item.episodes)) {
+      if ((item.type === 'series' || item.type === 'trip_series') && Array.isArray(item.episodes)) {
         return item.episodes.some(ep =>
           ep.title.toLowerCase().includes(qLower) ||
-          (ep.subtitle || '').toLowerCase().includes(qLower)
+          (ep.subtitle || '').toLowerCase().includes(qLower) ||
+          (ep.country || '').toLowerCase().includes(qLower)
         );
       }
       return false;
     }
 
     /* =========================================
-       HERO SPOTLIGHT CAROUSEL ("US" CATEGORY)
+       HERO SPOTLIGHT CAROUSEL ("US" PROMOTION)
        ========================================= */
     function setHeroBackground(imageUrl) {
       if (!imageUrl) return;
@@ -1963,30 +2310,39 @@
 
       const entry = spotlightItems[idx % spotlightItems.length];
       const item = entry.item;
-      const isSeries = item.type === 'series';
+      const isSeries = item.type === 'series' || item.type === 'trip_series';
+      const isTrip = item.type === 'trip_series';
 
       const applyContent = () => {
-        const bgUrl = item.thumbFileId
-          ? getDriveThumbUrl(item.thumbFileId, 1600)
-          : (fallbackHeroConfig ? fallbackHeroConfig.resolvedBannerUrl : '');
+        const bgUrl = item.localThumbUrl
+          ? item.localThumbUrl
+          : (item.thumbFileId
+              ? getDriveThumbUrl(item.thumbFileId, 1600)
+              : (fallbackHeroConfig ? fallbackHeroConfig.resolvedBannerUrl : ''));
         setHeroBackground(bgUrl);
 
         const watchedMark = isItemWatched(item) ? ' • ✓ Watched' : '';
-        document.getElementById('hero-badge').textContent = isSeries
-          ? "FEATURED IN US • ORIGINAL SERIES"
-          : "FEATURED IN US • MORANFLIX SPOTLIGHT";
+        document.getElementById('hero-badge').textContent = isTrip
+          ? "INTERACTIVE EXPEDITION • 5 COUNTRIES"
+          : (isSeries ? "FEATURED IN US • ORIGINAL SERIES" : "FEATURED IN US • MORANFLIX SPOTLIGHT");
         document.getElementById('hero-title').textContent = item.title;
 
         const tagsLabel = (item.tags || []).join(' • ');
-        document.getElementById('hero-meta').textContent = isSeries
-          ? `${item.episodes.length} Episodes • ${tagsLabel} • HD${watchedMark}`
-          : `99% Match • ${tagsLabel} • HD${watchedMark}`;
+        document.getElementById('hero-meta').textContent = isTrip
+          ? `${item.tripData.totalSeasons} Countries • ${item.episodes.length} Cities • ${item.tripData.totalPhotos} Photos${watchedMark}`
+          : (isSeries
+              ? `${item.episodes.length} Episodes • ${tagsLabel} • HD${watchedMark}`
+              : `99% Match • ${tagsLabel} • HD${watchedMark}`);
 
-        document.getElementById('hero-desc').textContent = isSeries
-          ? `Relive every chapter of "${item.title}" — ${item.episodes.length} unforgettable episodes made just for you.`
-          : (item.subtitle || "A special moment from our journey together — press Play to watch now.");
+        document.getElementById('hero-desc').textContent = isTrip
+          ? `Explore our route across ${item.tripData.seasons.map(s => s.country).join(', ')} on an interactive dark map — click any country or city to relive the journey.`
+          : (isSeries
+              ? `Relive every chapter of "${item.title}" — ${item.episodes.length} unforgettable episodes made just for you.`
+              : (item.subtitle || "A special moment from our journey together — press Play to watch now."));
 
-        document.getElementById('hero-play-label').textContent = isSeries ? "View Episodes" : "Watch Now";
+        document.getElementById('hero-play-label').textContent = isTrip
+          ? "🗺️ Explore Map"
+          : (isSeries ? "View Episodes" : "Watch Now");
         updateHeroFavoriteButton();
 
         document.querySelectorAll('.hero-dot').forEach((dot, dIdx) => {
@@ -2025,10 +2381,11 @@
 
       heroRotationTimer = setInterval(() => {
         const playerOpen = document.getElementById('player-modal').classList.contains('open');
+        const photoOpen = document.getElementById('photo-player-modal').classList.contains('open');
         const seriesOpen = document.getElementById('series-modal').classList.contains('open');
         const gateOpen = !document.getElementById('profile-gate').classList.contains('hidden');
         const isSearching = searchQuery.trim().length > 0;
-        if (!playerOpen && !seriesOpen && !gateOpen && !isSearching) {
+        if (!playerOpen && !photoOpen && !seriesOpen && !gateOpen && !isSearching) {
           currentSpotlightIndex = (currentSpotlightIndex + 1) % spotlightItems.length;
           renderHeroSpotlight(currentSpotlightIndex, true);
         }
@@ -2174,6 +2531,50 @@
         if (found) return found;
       }
       return driveIndex[baseNameLower] || null;
+    }
+
+    /* =========================================
+       BUILD TRIP SERIES ITEM FROM trip_data.json
+       ========================================= */
+    function buildTripSeriesCatalogItem(tripData) {
+      if (!tripData || !Array.isArray(tripData.seasons) || tripData.seasons.length === 0) {
+        return null;
+      }
+
+      const seriesTitle = tripData.title || "The Big Asia Trip";
+      const allEpisodes = [];
+
+      tripData.seasons.forEach(season => {
+        (season.episodes || []).forEach(ep => {
+          allEpisodes.push({
+            title: ep.title,
+            subtitle: `${season.country} • ${ep.photoCount} Photos`,
+            country: season.country,
+            seasonNumber: season.seasonNumber,
+            episodeNumber: ep.episodeNumber,
+            lat: ep.lat,
+            lng: ep.lng,
+            localThumbUrl: ep.cover,
+            photos: ep.photos || [],
+            photoCount: ep.photoCount || (ep.photos ? ep.photos.length : 0),
+            seriesName: seriesTitle,
+            tags: ["Us", "Travel"]
+          });
+        });
+      });
+
+      if (allEpisodes.length === 0) return null;
+
+      return {
+        type: 'trip_series',
+        title: seriesTitle,
+        subtitle: `${tripData.totalSeasons} Countries • ${tripData.totalPhotos} Photos`,
+        tags: ["Us", "Travel"],
+        localThumbUrl: allEpisodes[0].localThumbUrl,
+        thumbFileId: null,
+        tripData: tripData,
+        episodes: allEpisodes
+      };
     }
 
     /* =========================================
@@ -2401,8 +2802,11 @@
 
       updateNavbarProfileBadge();
 
-      if (csvText) {
-        catalogItems = parseContentCsvToCatalog(csvText, driveIndex);
+      const parsedCsvItems = csvText ? parseContentCsvToCatalog(csvText, driveIndex) : [];
+      const tripItem = tripJsonData ? buildTripSeriesCatalogItem(tripJsonData) : null;
+      catalogItems = tripItem ? [tripItem, ...parsedCsvItems] : parsedCsvItems;
+
+      if (catalogItems.length > 0) {
         buildNavTags();
         buildHeroSpotlightPool();
         renderRows(currentFilterTag);
@@ -2416,19 +2820,21 @@
       let localCsv = null;
 
       try {
-        const [profRes, csvRes] = await Promise.all([
+        const [profRes, csvRes, tripRes] = await Promise.all([
           fetch(`profiles.json?t=${Date.now()}`),
-          fetch(`content.csv?t=${Date.now()}`)
+          fetch(`content.csv?t=${Date.now()}`),
+          fetch(`trip_data.json?t=${Date.now()}`)
         ]);
         if (profRes.ok) localProfiles = await profRes.json();
         if (csvRes.ok) localCsv = await csvRes.text();
+        if (tripRes.ok) tripJsonData = await tripRes.json();
       } catch (err) {
         console.warn('Local repo config fetch warning:', err);
       }
 
       const cachedIndex = getCachedIndex();
       const initialIndex = { ...BUILTIN_DRIVE_INDEX, ...(cachedIndex || {}) };
-      if (localCsv || localProfiles) {
+      if (localCsv || localProfiles || tripJsonData) {
         applyState(localProfiles, localCsv, initialIndex);
       }
 
@@ -2445,7 +2851,7 @@
         saveCache({ index: mergedIndex });
         applyState(finalProfiles, finalCsv, mergedIndex);
 
-        if (!finalCsv) {
+        if (!finalCsv && !tripJsonData) {
           document.getElementById('rows-container').innerHTML =
             `<div style="padding: 2rem 4%; color: #e50914; background: rgba(0,0,0,0.7); border-radius: 8px; margin: 0 4%;">
               <h3>content.csv not found</h3>
@@ -2454,7 +2860,7 @@
         }
       } catch (err) {
         console.error('Error syncing media index with Google Drive:', err);
-        if (!localCsv) {
+        if (!localCsv && !tripJsonData) {
           document.getElementById('rows-container').innerHTML =
             `<div style="padding: 2rem 4%; color: #e50914; background: rgba(0,0,0,0.7); border-radius: 8px; margin: 0 4%;">
               <h3>Error connecting to Google Drive</h3>
@@ -2498,7 +2904,11 @@
       scroller.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
     }
 
-    function buildImgTag(fileId, altText, width, extraClass = '') {
+    function buildImgTag(fileId, altText, width, extraClass = '', localUrl = '') {
+      if (localUrl) {
+        const classAttr = extraClass ? `class="${extraClass}"` : '';
+        return `<img ${classAttr} src="${localUrl}" alt="${altText}" loading="lazy" />`;
+      }
       if (!fileId) return '';
       const primaryUrl = getDriveThumbUrl(fileId, width);
       const fallbackUrl = `https://lh3.googleusercontent.com/d/${fileId}=w${width}`;
@@ -2509,17 +2919,18 @@
     function buildCardHtml(item, moranAccess, activity) {
       const tagsText = (item.tags || []).join(' • ');
       const isLocked = isHiddenGemItem(item) && !moranAccess;
-      const isSeries = item.type === 'series';
+      const isSeries = item.type === 'series' || item.type === 'trip_series';
+      const isTrip = item.type === 'trip_series';
       const liked = !isLocked && isItemFavorite(item);
       const watched = !isLocked && isItemWatched(item);
 
       const imgHtml = isLocked
         ? ''
-        : buildImgTag(item.thumbFileId, item.title, 800, 'clip-thumb');
+        : buildImgTag(item.thumbFileId, item.title, 800, 'clip-thumb', item.localThumbUrl || '');
 
-      const badgeHtml = isSeries
-        ? `<div class="series-badge">Series • ${item.episodes.length} Episodes</div>`
-        : '';
+      const badgeHtml = isTrip
+        ? `<div class="series-badge">🗺️ Interactive Map • ${item.tripData.totalSeasons} Countries</div>`
+        : (isSeries ? `<div class="series-badge">Series • ${item.episodes.length} Episodes</div>` : '');
 
       const watchedBadgeHtml = watched
         ? `<div class="watched-badge">✓ Watched</div>`
@@ -2531,9 +2942,11 @@
 
       const subText = isLocked
         ? 'Locked • Moran Only'
-        : (isSeries ? `${item.episodes.length} Episodes` : (item.subtitle || ''));
+        : (isTrip
+            ? `${item.episodes.length} Cities • ${item.tripData.totalPhotos} Photos`
+            : (isSeries ? `${item.episodes.length} Episodes` : (item.subtitle || '')));
 
-      const centerIcon = isLocked ? '🔒' : (isSeries ? '☰' : '▶');
+      const centerIcon = isLocked ? '🔒' : (isTrip ? '🗺️' : (isSeries ? '☰' : '▶'));
 
       return `
         <div class="clip-card ${isLocked ? 'locked-card' : ''}" onclick="handleCardClick(${item.originalIndex})">
@@ -2670,7 +3083,9 @@
         return;
       }
 
-      if (item.type === 'series') {
+      if (item.type === 'trip_series') {
+        openTripMapModal(item);
+      } else if (item.type === 'series') {
         openSeriesModal(item);
       } else {
         const moranAccess = isMoranUnlocked();
@@ -2683,13 +3098,356 @@
     }
 
     /* =========================================
-       SERIES MODAL FUNCTIONS
+       INTERACTIVE TRIP MAP & SEASON MODAL
+       ========================================= */
+    function openTripMapModal(tripSeriesItem) {
+      const trip = tripSeriesItem.tripData;
+      if (!trip) return;
+
+      // Toggle UI from Standard Series Banner to Interactive Map Mode
+      document.getElementById('series-banner').style.display = 'none';
+      document.getElementById('trip-map-wrapper').classList.add('active');
+      document.getElementById('season-selector-bar').classList.add('active');
+      document.getElementById('series-modal').classList.add('open');
+
+      // Render Season (Country) Pills
+      const seasonBar = document.getElementById('season-selector-bar');
+      seasonBar.innerHTML = trip.seasons.map((s, idx) => `
+        <button class="season-pill-btn ${idx === activeTripSeasonIdx ? 'active' : ''}" onclick="selectTripSeason(${idx})">
+          Season ${s.seasonNumber}: ${s.country} (${s.episodes.length})
+        </button>
+      `).join('');
+
+      // Initialize Leaflet Map once
+      setTimeout(() => {
+        if (!tripLeafletMap) {
+          tripLeafletMap = L.map('trip-leaflet-map', {
+            zoomControl: true,
+            attributionControl: false
+          });
+
+          // Dark Matter map tiles matching Netflix dark theme
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 18
+          }).addTo(tripLeafletMap);
+
+          tripRouteLayer = L.layerGroup().addTo(tripLeafletMap);
+          tripMarkersLayer = L.layerGroup().addTo(tripLeafletMap);
+        } else {
+          tripLeafletMap.invalidateSize();
+        }
+
+        drawFullTripRoute(trip);
+        selectTripSeason(activeTripSeasonIdx, true);
+      }, 60);
+    }
+
+    function drawFullTripRoute(trip) {
+      if (!tripRouteLayer) return;
+      tripRouteLayer.clearLayers();
+
+      const allCityPoints = [];
+      trip.seasons.forEach(season => {
+        (season.episodes || []).forEach(ep => {
+          if (ep.lat != null && ep.lng != null) {
+            allCityPoints.push([ep.lat, ep.lng]);
+          }
+        });
+      });
+
+      if (allCityPoints.length > 1) {
+        L.polyline(allCityPoints, {
+          color: '#e50914',
+          weight: 3,
+          opacity: 0.85,
+          dashArray: '8, 8'
+        }).addTo(tripRouteLayer);
+      }
+    }
+
+    function resetTripMapOverview() {
+      if (!tripJsonData || !tripLeafletMap) return;
+      const bounds = [];
+      tripJsonData.seasons.forEach(s => {
+        if (s.lat != null && s.lng != null) bounds.push([s.lat, s.lng]);
+      });
+      if (bounds.length > 0) {
+        tripLeafletMap.flyToBounds(bounds, { padding: [45, 45], duration: 1.1 });
+      }
+      document.getElementById('trip-map-hint').textContent = '🌏 Full 5-Country Route • Click any pin to zoom in';
+    }
+
+    function selectTripSeason(seasonIdx, skipFly = false) {
+      if (!tripJsonData) return;
+      activeTripSeasonIdx = seasonIdx;
+      const season = tripJsonData.seasons[seasonIdx];
+      if (!season) return;
+
+      // Update active pill
+      document.querySelectorAll('.season-pill-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === seasonIdx);
+      });
+
+      // Update Map Pins & Fly to Country
+      if (tripLeafletMap && tripMarkersLayer) {
+        tripMarkersLayer.clearLayers();
+        const cityBounds = [];
+
+        // Add subtle markers for other countries so user can jump directly by clicking on map
+        tripJsonData.seasons.forEach((otherSeason, oIdx) => {
+          if (oIdx === seasonIdx || otherSeason.lat == null || otherSeason.lng == null) return;
+          const countryIcon = L.divIcon({
+            className: 'trip-pin-country',
+            iconSize: [14, 14],
+            iconAnchor: [7, 7]
+          });
+          L.marker([otherSeason.lat, otherSeason.lng], { icon: countryIcon })
+            .bindTooltip(`Season ${otherSeason.seasonNumber}: ${otherSeason.country}`, {
+              direction: 'top',
+              className: 'trip-dark-tooltip'
+            })
+            .on('click', () => selectTripSeason(oIdx))
+            .addTo(tripMarkersLayer);
+        });
+
+        // Add city pins for the selected country
+        season.episodes.forEach((ep, epIdx) => {
+          if (ep.lat != null && ep.lng != null) {
+            cityBounds.push([ep.lat, ep.lng]);
+            const cityIcon = L.divIcon({
+              className: 'trip-pin-city',
+              iconSize: [16, 16],
+              iconAnchor: [8, 8]
+            });
+            L.marker([ep.lat, ep.lng], { icon: cityIcon })
+              .bindTooltip(`▶ ${ep.title} (${ep.photoCount} photos)`, {
+                direction: 'top',
+                className: 'trip-dark-tooltip'
+              })
+              .on('click', () => openTripCitySlideshow(seasonIdx, epIdx))
+              .addTo(tripMarkersLayer);
+          }
+        });
+
+        if (cityBounds.length > 1) {
+          tripLeafletMap.flyToBounds(cityBounds, { padding: [55, 55], maxZoom: 8, duration: skipFly ? 0.4 : 1.1 });
+        } else if (cityBounds.length === 1) {
+          tripLeafletMap.flyTo(cityBounds[0], 7, { duration: skipFly ? 0.4 : 1.1 });
+        } else if (season.lat != null && season.lng != null) {
+          tripLeafletMap.flyTo([season.lat, season.lng], 6, { duration: skipFly ? 0.4 : 1.1 });
+        }
+      }
+
+      document.getElementById('trip-map-hint').textContent =
+        `📍 Season ${season.seasonNumber}: ${season.country} • Click a city pin or episode below`;
+
+      // Render City Episodes List
+      const activity = getUserActivity();
+      const seriesTitle = tripJsonData.title || "The Big Asia Trip";
+      document.getElementById('episodes-heading').textContent =
+        `Season ${season.seasonNumber}: ${season.country} (${season.episodes.length} Cities)`;
+
+      const listEl = document.getElementById('episodes-list');
+      listEl.innerHTML = season.episodes.map((ep, epIdx) => {
+        const epObj = {
+          title: ep.title,
+          seriesName: seriesTitle
+        };
+        const watchedHtml = isClipWatched(epObj, activity) ? `<span class="ep-watched-tag">✓ Watched</span>` : '';
+
+        return `
+          <div class="episode-row" onclick="openTripCitySlideshow(${seasonIdx}, ${epIdx})">
+            <div class="episode-num">${epIdx + 1}</div>
+            <div class="episode-thumb-box">
+              <img src="${ep.cover}" alt="${ep.title}" loading="lazy" />
+              <div class="episode-play-mini">▶</div>
+            </div>
+            <div class="episode-details">
+              <div class="episode-title">${ep.title} ${watchedHtml}</div>
+              <div class="episode-sub">${season.country} • ${ep.photoCount} Photos</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================
+       TRIP PHOTO SLIDESHOW PLAYER
+       ========================================= */
+    function openTripCitySlideshow(seasonIdx, epIdx) {
+      if (!tripJsonData) return;
+      const season = tripJsonData.seasons[seasonIdx];
+      if (!season || !season.episodes[epIdx]) return;
+
+      const ep = season.episodes[epIdx];
+      activePhotoEpisode = {
+        seasonIdx,
+        epIdx,
+        country: season.country,
+        seasonNumber: season.seasonNumber,
+        title: ep.title,
+        seriesName: tripJsonData.title || "The Big Asia Trip",
+        photos: ep.photos || []
+      };
+      activePhotoIdx = 0;
+
+      document.getElementById('photo-modal-title').textContent = `${season.country} • ${ep.title}`;
+      document.getElementById('photo-modal-subtitle').textContent =
+        `Season ${season.seasonNumber} • Episode ${epIdx + 1} (${activePhotoEpisode.photos.length} Photos)`;
+
+      // Mark episode as watched when opened
+      markClipWatched({
+        title: ep.title,
+        seriesName: activePhotoEpisode.seriesName
+      });
+
+      document.getElementById('photo-player-modal').classList.add('open');
+      renderActivePhoto();
+      startPhotoAutoplay();
+    }
+
+    function renderActivePhoto() {
+      if (!activePhotoEpisode || activePhotoEpisode.photos.length === 0) return;
+      const total = activePhotoEpisode.photos.length;
+      const currentSrc = activePhotoEpisode.photos[activePhotoIdx];
+
+      const imgEl = document.getElementById('photo-stage-img');
+      imgEl.style.opacity = '0.2';
+      setTimeout(() => {
+        imgEl.src = currentSrc;
+        imgEl.style.opacity = '1';
+      }, 120);
+
+      // Preload next 2 photos smoothly
+      for (let offset = 1; offset <= 2; offset++) {
+        const preloadIdx = (activePhotoIdx + offset) % total;
+        const preImg = new Image();
+        preImg.src = activePhotoEpisode.photos[preloadIdx];
+      }
+
+      document.getElementById('photo-counter').textContent = `${activePhotoIdx + 1} / ${total}`;
+      const pct = ((activePhotoIdx + 1) / total) * 100;
+      document.getElementById('photo-progress-fill').style.width = `${pct}%`;
+    }
+
+    function stepPhoto(delta) {
+      if (!activePhotoEpisode || activePhotoEpisode.photos.length === 0) return;
+      const total = activePhotoEpisode.photos.length;
+      activePhotoIdx = (activePhotoIdx + delta + total) % total;
+      renderActivePhoto();
+    }
+
+    function scrubPhotoProgress(event) {
+      if (!activePhotoEpisode || activePhotoEpisode.photos.length === 0) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      activePhotoIdx = Math.min(
+        activePhotoEpisode.photos.length - 1,
+        Math.floor(ratio * activePhotoEpisode.photos.length)
+      );
+      renderActivePhoto();
+    }
+
+    function startPhotoAutoplay() {
+      stopPhotoAutoplay();
+      isPhotoAutoplaying = true;
+      document.getElementById('photo-autoplay-btn').textContent = '⏸ Pause Slideshow';
+      document.getElementById('photo-stage-img').classList.add('ken-burns');
+
+      photoAutoplayTimer = setInterval(() => {
+        if (!activePhotoEpisode) return;
+        if (activePhotoIdx < activePhotoEpisode.photos.length - 1) {
+          stepPhoto(1);
+        } else {
+          // Advance automatically to the next city at the end of the episode
+          playNextTripCity();
+        }
+      }, 4200);
+    }
+
+    function stopPhotoAutoplay() {
+      if (photoAutoplayTimer) {
+        clearInterval(photoAutoplayTimer);
+        photoAutoplayTimer = null;
+      }
+      isPhotoAutoplaying = false;
+      const btn = document.getElementById('photo-autoplay-btn');
+      if (btn) btn.textContent = '▶ Autoplay';
+      const img = document.getElementById('photo-stage-img');
+      if (img) img.classList.remove('ken-burns');
+    }
+
+    function togglePhotoAutoplay() {
+      if (isPhotoAutoplaying) {
+        stopPhotoAutoplay();
+      } else {
+        startPhotoAutoplay();
+      }
+    }
+
+    function playNextTripCity() {
+      if (!tripJsonData || !activePhotoEpisode) return;
+      let sIdx = activePhotoEpisode.seasonIdx;
+      let eIdx = activePhotoEpisode.epIdx + 1;
+
+      if (eIdx >= tripJsonData.seasons[sIdx].episodes.length) {
+        sIdx = (sIdx + 1) % tripJsonData.seasons.length;
+        eIdx = 0;
+      }
+      selectTripSeason(sIdx);
+      openTripCitySlideshow(sIdx, eIdx);
+    }
+
+    function updatePhotoWatchedButton() {
+      const btn = document.getElementById('photo-watched-btn');
+      if (!btn || !activePhotoEpisode) return;
+      const done = isClipWatched({
+        title: activePhotoEpisode.title,
+        seriesName: activePhotoEpisode.seriesName
+      });
+      btn.classList.toggle('completed', done);
+      btn.textContent = done ? '✓ Watched' : 'Mark Watched';
+    }
+
+    function toggleActivePhotoEpisodeWatched() {
+      if (!activePhotoEpisode) return;
+      const clipRef = {
+        title: activePhotoEpisode.title,
+        seriesName: activePhotoEpisode.seriesName
+      };
+      if (isClipWatched(clipRef)) {
+        unmarkClipWatched(clipRef);
+      } else {
+        markClipWatched(clipRef);
+      }
+    }
+
+    function closePhotoPlayer() {
+      stopPhotoAutoplay();
+      document.getElementById('photo-player-modal').classList.remove('open');
+      activePhotoEpisode = null;
+
+      // Refresh episode list watched tags if trip modal is open underneath
+      if (document.getElementById('trip-map-wrapper').classList.contains('active')) {
+        selectTripSeason(activeTripSeasonIdx, true);
+      }
+    }
+
+    /* =========================================
+       STANDARD SERIES MODAL FUNCTIONS
        ========================================= */
     function openSeriesModal(seriesItem) {
       if (isHiddenGemItem(seriesItem) && !isMoranUnlocked()) {
         openRestrictedModal();
         return;
       }
+
+      // Reset UI to Standard Video Series Banner
+      document.getElementById('trip-map-wrapper').classList.remove('active');
+      document.getElementById('season-selector-bar').classList.remove('active');
+      document.getElementById('series-banner').style.display = 'flex';
+      document.getElementById('episodes-heading').textContent = 'Episodes';
 
       const activity = getUserActivity();
       document.getElementById('series-modal-title').textContent = seriesItem.title;
@@ -2871,7 +3629,8 @@
       document.getElementById('video-frame').src = '';
       pendingEmbedUrl = '';
 
-      if (document.getElementById('series-modal').classList.contains('open')) {
+      if (document.getElementById('series-modal').classList.contains('open') &&
+          !document.getElementById('trip-map-wrapper').classList.contains('active')) {
         const seriesTitle = document.getElementById('series-modal-title').textContent;
         const seriesItem = catalogItems.find(i => i.type === 'series' && i.title === seriesTitle);
         if (seriesItem) openSeriesModal(seriesItem);
@@ -2910,6 +3669,24 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      // Photo Slideshow keyboard shortcuts
+      if (document.getElementById('photo-player-modal').classList.contains('open')) {
+        if (e.key === 'Escape') {
+          closePhotoPlayer();
+          return;
+        } else if (e.key === 'ArrowRight') {
+          stepPhoto(1);
+          return;
+        } else if (e.key === 'ArrowLeft') {
+          stepPhoto(-1);
+          return;
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          togglePhotoAutoplay();
+          return;
+        }
+      }
+
       if (e.key === 'Escape') {
         if (document.getElementById('pin-modal').classList.contains('open')) {
           closePinModal();
