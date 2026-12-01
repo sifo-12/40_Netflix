@@ -3245,9 +3245,28 @@
     }
 
     function getAllUniqueTags() {
+      const TAG_PRIORITY = [
+        "Us",
+        "Family",
+        "Friends",
+        "Documentary",
+        "Trips",
+        "Hidden Gems"
+      ];
+
       const tagSet = new Set();
       catalogItems.forEach(item => (item.tags || []).forEach(t => tagSet.add(t)));
-      return Array.from(tagSet);
+      const allTags = Array.from(tagSet);
+
+      const priorityMap = new Map(
+        TAG_PRIORITY.map((tag, index) => [tag.trim().toLowerCase(), index])
+      );
+
+      return allTags.sort((a, b) => {
+        const idxA = priorityMap.has(a.trim().toLowerCase()) ? priorityMap.get(a.trim().toLowerCase()) : 999;
+        const idxB = priorityMap.has(b.trim().toLowerCase()) ? priorityMap.get(b.trim().toLowerCase()) : 999;
+        return idxA - idxB;
+      });
     }
 
     function buildNavTags() {
