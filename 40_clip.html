@@ -10,6 +10,23 @@
   <!-- Leaflet Interactive Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  
+<script>
+  // Fix initial rendering of the 'Us' row on page load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if (typeof renderRows === 'function') {
+        renderRows('ALL');
+      }
+    }, 350);
+  });
+</script>
+
+  <style>
+  #trip-leaflet-map .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+  }
+</style>
   <style>
     :root {
       --bg-color: #141414;
@@ -2558,7 +2575,7 @@
             photos: ep.photos || [],
             photoCount: ep.photoCount || (ep.photos ? ep.photos.length : 0),
             seriesName: seriesTitle,
-            tags: ["Us", "Travel"]
+            tags: ["Documentary", "Us", "Trips"]
           });
         });
       });
@@ -2569,7 +2586,7 @@
         type: 'trip_series',
         title: seriesTitle,
         subtitle: `${tripData.totalSeasons} Countries • ${tripData.totalPhotos} Photos`,
-        tags: ["Us", "Travel"],
+        tags: ["Documentary", "Us", "Trips"],
         localThumbUrl: allEpisodes[0].localThumbUrl,
         thumbFileId: null,
         tripData: tripData,
@@ -2804,7 +2821,21 @@
 
       const parsedCsvItems = csvText ? parseContentCsvToCatalog(csvText, driveIndex) : [];
       const tripItem = tripJsonData ? buildTripSeriesCatalogItem(tripJsonData) : null;
-      catalogItems = tripItem ? [tripItem, ...parsedCsvItems] : parsedCsvItems;
+      if (tripItem) {
+  const tripYear = 2012; // שנת הטיול בדרום-מזרח אסיה
+  const insertIdx = parsedCsvItems.findIndex(item => {
+    if (!(item.tags || []).includes('Trips')) return false;
+    const match = (item.title || '').match(/\b(19|20)\d{2}\b/);
+    return match && parseInt(match[0], 10) <= tripYear;
+  });
+  if (insertIdx === -1) {
+    parsedCsvItems.push(tripItem);
+  } else {
+    parsedCsvItems.splice(insertIdx, 0, tripItem);
+  }
+}
+catalogItems = parsedCsvItems;
+catalogItems = parsedCsvItems;
 
       if (catalogItems.length > 0) {
         buildNavTags();
@@ -3100,48 +3131,43 @@
     /* =========================================
        INTERACTIVE TRIP MAP & SEASON MODAL
        ========================================= */
-    function openTripMapModal(tripSeriesItem) {
-      const trip = tripSeriesItem.tripData;
-      if (!trip) return;
+function openTripMapModal(tripSeriesItem) {
+    const trip = tripSeriesItem.tripData;
+    if (!trip) return;
 
-      // Toggle UI from Standard Series Banner to Interactive Map Mode
-      document.getElementById('series-banner').style.display = 'none';
-      document.getElementById('trip-map-wrapper').classList.add('active');
-      document.getElementById('season-selector-bar').classList.add('active');
-      document.getElementById('series-modal').classList.add('open');
+    document.getElementById('series-banner').style.display = 'none';
+    document.getElementById('trip-map-wrapper').classList.add('active');
+    document.getElementById('season-selector-bar').classList.add('active');
+    document.getElementById('series-modal').classList.add('open');
 
-      // Render Season (Country) Pills
-      const seasonBar = document.getElementById('season-selector-bar');
-      seasonBar.innerHTML = trip.seasons.map((s, idx) => `
-        <button class="season-pill-btn ${idx === activeTripSeasonIdx ? 'active' : ''}" onclick="selectTripSeason(${idx})">
-          Season ${s.seasonNumber}: ${s.country} (${s.episodes.length})
-        </button>
-      `).join('');
+    const seasonBar = document.getElementById('season-selector-bar');
+    seasonBar.innerHTML = trip.seasons.map((s, idx) => `
+      <button class="season-pill-btn ${idx === activeTripSeasonIdx ? 'active' : ''}" onclick="selectTripSeason(${idx})">
+        Season ${s.seasonNumber}: ${s.country} (${(s.episodes || []).length})
+      </button>
+    `).join('');
 
-      // Initialize Leaflet Map once
-      setTimeout(() => {
-        if (!tripLeafletMap) {
-          tripLeafletMap = L.map('trip-leaflet-map', {
-            zoomControl: true,
-            attributionControl: false
-          });
+    setTimeout(() => {
+      if (!tripLeafletMap) {
+        tripLeafletMap = L.map('trip-leaflet-map', {
+          zoomControl: true,
+          attributionControl: false
+        }).setView([20.0, 105.0], 4); // Always set an initial view so tiles load immediately
 
-          // Dark Matter map tiles matching Netflix dark theme
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            subdomains: 'abcd',
-            maxZoom: 18
-          }).addTo(tripLeafletMap);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18
+        }).addTo(tripLeafletMap);
 
-          tripRouteLayer = L.layerGroup().addTo(tripLeafletMap);
-          tripMarkersLayer = L.layerGroup().addTo(tripLeafletMap);
-        } else {
-          tripLeafletMap.invalidateSize();
-        }
+        tripRouteLayer = L.layerGroup().addTo(tripLeafletMap);
+        tripMarkersLayer = L.layerGroup().addTo(tripLeafletMap);
+      }
 
-        drawFullTripRoute(trip);
-        selectTripSeason(activeTripSeasonIdx, true);
-      }, 60);
-    }
+      tripLeafletMap.invalidateSize();
+      drawFullTripRoute(trip);
+      selectTripSeason(activeTripSeasonIdx, true);
+      setTimeout(() => tripLeafletMap && tripLeafletMap.invalidateSize(), 300);
+    }, 100);
+  }
 
     function drawFullTripRoute(trip) {
       if (!tripRouteLayer) return;
@@ -3178,99 +3204,95 @@
       document.getElementById('trip-map-hint').textContent = '🌏 Full 5-Country Route • Click any pin to zoom in';
     }
 
-    function selectTripSeason(seasonIdx, skipFly = false) {
-      if (!tripJsonData) return;
-      activeTripSeasonIdx = seasonIdx;
-      const season = tripJsonData.seasons[seasonIdx];
-      if (!season) return;
+function selectTripSeason(seasonIdx, skipFly = false) {
+    if (!tripJsonData || !tripJsonData.seasons) return;
+    activeTripSeasonIdx = seasonIdx;
+    const season = tripJsonData.seasons[seasonIdx];
+    if (!season) return;
 
-      // Update active pill
-      document.querySelectorAll('.season-pill-btn').forEach((btn, idx) => {
-        btn.classList.toggle('active', idx === seasonIdx);
+    document.querySelectorAll('.season-pill-btn').forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === seasonIdx);
+    });
+
+    if (tripLeafletMap && tripMarkersLayer) {
+      tripMarkersLayer.clearLayers();
+      const cityBounds = [];
+
+      tripJsonData.seasons.forEach((otherSeason, oIdx) => {
+        if (oIdx === seasonIdx || otherSeason.lat == null || otherSeason.lng == null) return;
+        const countryIcon = L.divIcon({
+          className: 'trip-pin-country',
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+        L.marker([Number(otherSeason.lat), Number(otherSeason.lng)], { icon: countryIcon })
+          .bindTooltip(`Season ${otherSeason.seasonNumber}: ${otherSeason.country}`, {
+            direction: 'top',
+            className: 'trip-dark-tooltip'
+          })
+          .on('click', () => selectTripSeason(oIdx))
+          .addTo(tripMarkersLayer);
       });
 
-      // Update Map Pins & Fly to Country
-      if (tripLeafletMap && tripMarkersLayer) {
-        tripMarkersLayer.clearLayers();
-        const cityBounds = [];
-
-        // Add subtle markers for other countries so user can jump directly by clicking on map
-        tripJsonData.seasons.forEach((otherSeason, oIdx) => {
-          if (oIdx === seasonIdx || otherSeason.lat == null || otherSeason.lng == null) return;
-          const countryIcon = L.divIcon({
-            className: 'trip-pin-country',
-            iconSize: [14, 14],
-            iconAnchor: [7, 7]
+      (season.episodes || []).forEach((ep, epIdx) => {
+        if (ep.lat != null && ep.lng != null) {
+          const lat = Number(ep.lat);
+          const lng = Number(ep.lng);
+          cityBounds.push([lat, lng]);
+          const cityIcon = L.divIcon({
+            className: 'trip-pin-city',
+            iconSize: [16, 16],
+            iconAnchor: [8, 8]
           });
-          L.marker([otherSeason.lat, otherSeason.lng], { icon: countryIcon })
-            .bindTooltip(`Season ${otherSeason.seasonNumber}: ${otherSeason.country}`, {
+          L.marker([lat, lng], { icon: cityIcon })
+            .bindTooltip(`▶ ${ep.title} (${ep.photoCount || (ep.photos || []).length} photos)`, {
               direction: 'top',
               className: 'trip-dark-tooltip'
             })
-            .on('click', () => selectTripSeason(oIdx))
+            .on('click', () => openTripCitySlideshow(seasonIdx, epIdx))
             .addTo(tripMarkersLayer);
-        });
-
-        // Add city pins for the selected country
-        season.episodes.forEach((ep, epIdx) => {
-          if (ep.lat != null && ep.lng != null) {
-            cityBounds.push([ep.lat, ep.lng]);
-            const cityIcon = L.divIcon({
-              className: 'trip-pin-city',
-              iconSize: [16, 16],
-              iconAnchor: [8, 8]
-            });
-            L.marker([ep.lat, ep.lng], { icon: cityIcon })
-              .bindTooltip(`▶ ${ep.title} (${ep.photoCount} photos)`, {
-                direction: 'top',
-                className: 'trip-dark-tooltip'
-              })
-              .on('click', () => openTripCitySlideshow(seasonIdx, epIdx))
-              .addTo(tripMarkersLayer);
-          }
-        });
-
-        if (cityBounds.length > 1) {
-          tripLeafletMap.flyToBounds(cityBounds, { padding: [55, 55], maxZoom: 8, duration: skipFly ? 0.4 : 1.1 });
-        } else if (cityBounds.length === 1) {
-          tripLeafletMap.flyTo(cityBounds[0], 7, { duration: skipFly ? 0.4 : 1.1 });
-        } else if (season.lat != null && season.lng != null) {
-          tripLeafletMap.flyTo([season.lat, season.lng], 6, { duration: skipFly ? 0.4 : 1.1 });
         }
+      });
+
+      if (cityBounds.length > 1) {
+        tripLeafletMap.fitBounds(cityBounds, { padding: [55, 55], maxZoom: 8 });
+      } else if (cityBounds.length === 1) {
+        tripLeafletMap.setView(cityBounds[0], 7);
+      } else if (season.lat != null && season.lng != null) {
+        tripLeafletMap.setView([Number(season.lat), Number(season.lng)], 6);
       }
-
-      document.getElementById('trip-map-hint').textContent =
-        `📍 Season ${season.seasonNumber}: ${season.country} • Click a city pin or episode below`;
-
-      // Render City Episodes List
-      const activity = getUserActivity();
-      const seriesTitle = tripJsonData.title || "The Big Asia Trip";
-      document.getElementById('episodes-heading').textContent =
-        `Season ${season.seasonNumber}: ${season.country} (${season.episodes.length} Cities)`;
-
-      const listEl = document.getElementById('episodes-list');
-      listEl.innerHTML = season.episodes.map((ep, epIdx) => {
-        const epObj = {
-          title: ep.title,
-          seriesName: seriesTitle
-        };
-        const watchedHtml = isClipWatched(epObj, activity) ? `<span class="ep-watched-tag">✓ Watched</span>` : '';
-
-        return `
-          <div class="episode-row" onclick="openTripCitySlideshow(${seasonIdx}, ${epIdx})">
-            <div class="episode-num">${epIdx + 1}</div>
-            <div class="episode-thumb-box">
-              <img src="${ep.cover}" alt="${ep.title}" loading="lazy" />
-              <div class="episode-play-mini">▶</div>
-            </div>
-            <div class="episode-details">
-              <div class="episode-title">${ep.title} ${watchedHtml}</div>
-              <div class="episode-sub">${season.country} • ${ep.photoCount} Photos</div>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
+
+    document.getElementById('trip-map-hint').textContent =
+      `📍 Season ${season.seasonNumber}: ${season.country} • Click a city pin or episode below`;
+
+    const activity = getUserActivity();
+    const seriesTitle = tripJsonData.title || "The Big Asia Trip";
+    const episodes = season.episodes || [];
+    document.getElementById('episodes-heading').textContent =
+      `Season ${season.seasonNumber}: ${season.country} (${episodes.length} Cities)`;
+
+    const listEl = document.getElementById('episodes-list');
+    listEl.innerHTML = episodes.map((ep, epIdx) => {
+      const epObj = { title: ep.title, seriesName: seriesTitle };
+      const watchedHtml = isClipWatched(epObj, activity) ? `<span class="ep-watched-tag">✓ Watched</span>` : '';
+      const count = ep.photoCount || (ep.photos ? ep.photos.length : 0);
+
+      return `
+        <div class="episode-row" onclick="openTripCitySlideshow(${seasonIdx}, ${epIdx})">
+          <div class="episode-num">${epIdx + 1}</div>
+          <div class="episode-thumb-box">
+            <img src="${ep.cover}" alt="${ep.title}" loading="lazy" />
+            <div class="episode-play-mini">▶</div>
+          </div>
+          <div class="episode-details">
+            <div class="episode-title">${ep.title} ${watchedHtml}</div>
+            <div class="episode-sub">${season.country} • ${count} Photos</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
 
     /* =========================================
        TRIP PHOTO SLIDESHOW PLAYER

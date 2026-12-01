@@ -1,5 +1,5 @@
 {
-  "title": "הטיול הגדול במזרח",
+  "title": "The Big Asia Trip 2012",
   "totalSeasons": 5,
   "totalPhotos": 294,
   "seasons": [
@@ -283,7 +283,7 @@
         {
           "episodeNumber": 5,
           "title": "Nha Trang°",
-          "lat": 12.2451°,
+          "lat": 12.2451,
           "lng": 109.1943,
           "cover": "trip_assets/s02/e05/001.webp",
           "photoCount": 10,
