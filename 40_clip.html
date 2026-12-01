@@ -1,32 +1,35 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MORANFLIX • 40th Birthday Special</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@600;700&family=Great+Vibes&family=Inter:wght@300;400;500;700;900&display=swap"
+    rel="stylesheet">
   <!-- Leaflet Interactive Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  
-<script>
-  // Fix initial rendering of the 'Us' row on page load
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      if (typeof renderRows === 'function') {
-        renderRows('ALL');
-      }
-    }, 350);
-  });
-</script>
+
+  <script>
+    // Fix initial rendering of the 'Us' row on page load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        if (typeof renderRows === 'function') {
+          renderRows('ALL');
+        }
+      }, 350);
+    });
+  </script>
 
   <style>
-  #trip-leaflet-map .leaflet-tile-pane {
-    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
-  }
-</style>
+    #trip-leaflet-map .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+    }
+  </style>
   <style>
     :root {
       --bg-color: #141414;
@@ -172,41 +175,94 @@
     }
 
     @keyframes mPopAndSettle {
-      0% { transform: scale(0.35); opacity: 0; filter: brightness(1.6); }
-      45% { transform: scale(1.25); opacity: 1; filter: brightness(1.3); }
-      100% { transform: scale(1); opacity: 1; filter: brightness(1); }
+      0% {
+        transform: scale(0.35);
+        opacity: 0;
+        filter: brightness(1.6);
+      }
+
+      45% {
+        transform: scale(1.25);
+        opacity: 1;
+        filter: brightness(1.3);
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+        filter: brightness(1);
+      }
     }
 
     @keyframes wordmarkExit {
-      0% { transform: scale(1); opacity: 1; }
-      100% { transform: scale(1.12); opacity: 0; }
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1.12);
+        opacity: 0;
+      }
     }
 
     @keyframes revealRest {
-      0% { max-width: 0; opacity: 0; transform: translateX(-18px); }
-      30% { opacity: 1; }
-      100% { max-width: 900px; opacity: 1; transform: translateX(0); }
+      0% {
+        max-width: 0;
+        opacity: 0;
+        transform: translateX(-18px);
+      }
+
+      30% {
+        opacity: 1;
+      }
+
+      100% {
+        max-width: 900px;
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
 
     @keyframes glowPulse {
-      0% { opacity: 0; transform: scale(0.6); }
-      25% { opacity: 1; transform: scale(1.1); }
-      80% { opacity: 0.7; transform: scale(1.3); }
-      100% { opacity: 0; transform: scale(1.5); }
+      0% {
+        opacity: 0;
+        transform: scale(0.6);
+      }
+
+      25% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+
+      80% {
+        opacity: 0.7;
+        transform: scale(1.3);
+      }
+
+      100% {
+        opacity: 0;
+        transform: scale(1.5);
+      }
     }
 
     /* =========================================
-       WHO'S WATCHING OVERLAY
+       ART DECO BIRTHDAY EDITION PROFILE GATE
        ========================================= */
     #profile-gate {
       position: fixed;
       inset: 0;
-      background-color: var(--bg-color);
+      background-color: #0e0d0b;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.14) 0%, rgba(14, 13, 11, 0.96) 72%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 18px),
+        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 18px);
       z-index: 1000;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: clamp(0.75rem, 2vw, 1.5rem);
+      overflow-y: auto;
       transition: opacity 0.5s ease, visibility 0.5s ease;
     }
 
@@ -216,18 +272,148 @@
       pointer-events: none;
     }
 
+    .deco-outer-frame {
+      position: relative;
+      width: 100%;
+      max-width: 1080px;
+      min-height: min(88vh, 680px);
+      border: 2.5px solid #c9a145;
+      box-shadow:
+        inset 0 0 0 6px #0e0d0b,
+        inset 0 0 0 8px rgba(201, 161, 69, 0.55),
+        0 25px 70px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3.2rem 1.5rem;
+      margin: auto;
+    }
+
+    .deco-corner {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      color: #d4af37;
+      pointer-events: none;
+    }
+
+    .deco-corner.tl {
+      top: -2px;
+      left: -2px;
+    }
+
+    .deco-corner.tr {
+      top: -2px;
+      right: -2px;
+      transform: scaleX(-1);
+    }
+
+    .deco-corner.bl {
+      bottom: -2px;
+      left: -2px;
+      transform: scaleY(-1);
+    }
+
+    .deco-corner.br {
+      bottom: -2px;
+      right: -2px;
+      transform: scale(-1, -1);
+    }
+
+    .deco-top-diamond,
+    .deco-bottom-diamond {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 28px;
+      color: #d4af37;
+      pointer-events: none;
+    }
+
+    .deco-top-diamond {
+      top: -15px;
+    }
+
+    .deco-bottom-diamond {
+      bottom: -15px;
+      transform: translateX(-50%) scaleY(-1);
+    }
+
+    .gate-brand-header {
+      text-align: center;
+      margin-bottom: 2.2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .gate-moranflix-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.4rem, 8.5vw, 6.2rem);
+      font-weight: 900;
+      letter-spacing: 5px;
+      line-height: 0.92;
+      color: var(--netflix-red);
+      text-shadow:
+        0 2px 0 #7a040a,
+        0 10px 28px rgba(229, 9, 20, 0.45);
+      -webkit-text-stroke: 1px rgba(226, 184, 87, 0.45);
+    }
+
+    .gate-edition-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 400;
+      line-height: 1.1;
+      margin-top: -0.2rem;
+      margin-bottom: 0.55rem;
+      background: linear-gradient(180deg, #f6e299 0%, #d4af37 52%, #a67c2e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.85));
+    }
+
     .gate-title {
-      font-size: clamp(2rem, 4vw, 3.2rem);
-      font-weight: 500;
-      margin-bottom: 2.5rem;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.25rem, 2.8vw, 1.95rem);
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #f3e7c9;
+      margin-bottom: 0.9rem;
+    }
+
+    .gate-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto;
+      width: min(320px, 75vw);
+    }
+
+    .gate-divider-line {
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #d4af37, transparent);
+    }
+
+    .gate-divider-gem {
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid #d4af37;
+      transform: rotate(45deg);
+      background: #0e0d0b;
     }
 
     .profiles-grid {
       display: flex;
-      gap: 2.5rem;
+      gap: 2.8rem;
       flex-wrap: wrap;
       justify-content: center;
-      padding: 0 1.5rem;
+      padding: 0 1rem;
+      position: relative;
+      z-index: 2;
     }
 
     .profile-card {
@@ -237,56 +423,75 @@
       cursor: pointer;
     }
 
-    .profile-avatar {
-      width: 165px;
-      height: 165px;
-      border-radius: 8px;
-      object-fit: cover;
-      object-position: center 20%;
-      border: 3px solid transparent;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-      background-color: #333;
+    .profile-avatar-ring {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      max-width: 148px;
+      max-height: 148px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(145deg, #f3dc92, #b88a32, #f3dc92);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .profile-card:hover .profile-avatar {
-      border-color: #fff;
-      transform: scale(1.06);
+    .profile-card:hover .profile-avatar-ring {
+      transform: scale(1.07);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.55);
+    }
+
+    .profile-avatar {
+      width: 140px;
+      height: 140px;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      background-color: #222;
+      display: block;
     }
 
     .default-avatar-box {
-      width: 165px;
-      height: 165px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
-      border: 3px solid transparent;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #2a2722 0%, #141311 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
-    .profile-card:hover .default-avatar-box {
-      border-color: #fff;
-      transform: scale(1.06);
+    .profile-lock-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #141311;
+      border: 1.5px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.8);
     }
 
     .profile-name {
-      margin-top: 1rem;
-      font-size: 1.35rem;
-      color: var(--text-muted);
+      margin-top: 0.9rem;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #c9b583;
       transition: color 0.25s ease;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
     }
 
     .profile-card:hover .profile-name {
-      color: #fff;
-    }
-
-    .profile-lock-icon {
-      font-size: 0.95rem;
-      opacity: 0.8;
+      color: #fff3d1;
     }
 
     /* =========================================
@@ -407,9 +612,21 @@
     }
 
     @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px); }
-      40%, 80% { transform: translateX(8px); }
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20%,
+      60% {
+        transform: translateX(-8px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(8px);
+      }
     }
 
     .shake {
@@ -429,7 +646,7 @@
       justify-content: space-between;
       gap: 1rem;
       z-index: 100;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.9) 15%, rgba(0,0,0,0));
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 15%, rgba(0, 0, 0, 0));
       transition: background-color 0.3s ease;
     }
 
@@ -471,7 +688,8 @@
       white-space: nowrap;
     }
 
-    .nav-tag-btn:hover, .nav-tag-btn.active {
+    .nav-tag-btn:hover,
+    .nav-tag-btn.active {
       color: #fff;
       font-weight: 700;
     }
@@ -658,8 +876,8 @@
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(to top, var(--bg-color) 8%, rgba(20,20,20,0.25) 45%, rgba(20,20,20,0.6) 100%),
-                  linear-gradient(to right, rgba(20,20,20,0.92) 18%, rgba(20,20,20,0.28) 50%, rgba(20,20,20,0.12) 100%);
+      background: linear-gradient(to top, var(--bg-color) 8%, rgba(20, 20, 20, 0.25) 45%, rgba(20, 20, 20, 0.6) 100%),
+        linear-gradient(to right, rgba(20, 20, 20, 0.92) 18%, rgba(20, 20, 20, 0.28) 50%, rgba(20, 20, 20, 0.12) 100%);
     }
 
     .hero-content {
@@ -707,7 +925,7 @@
       line-height: 1.5;
       color: #e5e5e5;
       margin-bottom: 1.7rem;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
     }
 
     .hero-buttons {
@@ -733,7 +951,7 @@
     }
 
     .btn-play:hover {
-      background-color: rgba(255,255,255,0.8);
+      background-color: rgba(255, 255, 255, 0.8);
       transform: scale(1.02);
     }
 
@@ -846,7 +1064,7 @@
       padding: 0.8rem 0 1.2rem 0;
       scroll-behavior: smooth;
       scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.25) transparent;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
       width: 100%;
     }
 
@@ -925,17 +1143,15 @@
     .clip-card:hover {
       transform: scale(1.08);
       z-index: 10;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
     }
 
     .clip-card.locked-card {
-      background: repeating-linear-gradient(
-        135deg,
-        #1e1e1e,
-        #1e1e1e 12px,
-        #161616 12px,
-        #161616 24px
-      );
+      background: repeating-linear-gradient(135deg,
+          #1e1e1e,
+          #1e1e1e 12px,
+          #161616 12px,
+          #161616 24px);
       border-color: rgba(229, 9, 20, 0.28);
     }
 
@@ -960,7 +1176,7 @@
       border-radius: 3px;
       text-transform: uppercase;
       z-index: 3;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
     }
 
     /* Watched Badge */
@@ -979,7 +1195,7 @@
       z-index: 3;
     }
 
-    .series-badge + .watched-badge {
+    .series-badge+.watched-badge {
       top: 2.35rem;
     }
 
@@ -1041,7 +1257,7 @@
     .clip-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.92) 10%, rgba(0,0,0,0.2) 60%, transparent 100%);
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 10%, rgba(0, 0, 0, 0.2) 60%, transparent 100%);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -1077,7 +1293,7 @@
       transform: translate(-50%, -50%) scale(0.85);
       width: 48px;
       height: 48px;
-      background: rgba(0,0,0,0.65);
+      background: rgba(0, 0, 0, 0.65);
       border: 2px solid #fff;
       border-radius: 50%;
       display: flex;
@@ -1142,8 +1358,8 @@
       background-color: #181818;
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.95);
-      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       position: relative;
       margin: auto;
     }
@@ -1163,7 +1379,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, #181818 5%, rgba(24,24,24,0.35) 65%, rgba(0,0,0,0.5) 100%);
+      background: linear-gradient(to top, #181818 5%, rgba(24, 24, 24, 0.35) 65%, rgba(0, 0, 0, 0.5) 100%);
       pointer-events: none;
     }
 
@@ -1176,7 +1392,7 @@
       height: 38px;
       border-radius: 50%;
       background: rgba(20, 20, 20, 0.88);
-      border: 1px solid rgba(255,255,255,0.35);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       color: #fff;
       font-size: 1.1rem;
       cursor: pointer;
@@ -1317,7 +1533,7 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 4px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
     }
 
     .leaflet-tooltip.trip-dark-tooltip::before {
@@ -1377,7 +1593,7 @@
       gap: 1.2rem;
       padding: 1rem;
       border-radius: 6px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       cursor: pointer;
       transition: background-color 0.2s;
     }
@@ -1420,7 +1636,7 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: rgba(0,0,0,0.65);
+      background: rgba(0, 0, 0, 0.65);
       border: 1.5px solid #fff;
       display: flex;
       align-items: center;
@@ -1558,7 +1774,7 @@
       background: #000;
       border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
       position: relative;
     }
 
@@ -1679,8 +1895,13 @@
     }
 
     @keyframes kenBurnsZoom {
-      0% { transform: scale(1); }
-      100% { transform: scale(1.06); }
+      0% {
+        transform: scale(1);
+      }
+
+      100% {
+        transform: scale(1.06);
+      }
     }
 
     .photo-nav-arrow {
@@ -1708,8 +1929,13 @@
       transform: translateY(-50%) scale(1.08);
     }
 
-    .photo-nav-arrow.prev { left: 16px; }
-    .photo-nav-arrow.next { right: 16px; }
+    .photo-nav-arrow.prev {
+      left: 16px;
+    }
+
+    .photo-nav-arrow.next {
+      right: 16px;
+    }
 
     .photo-player-bottom {
       display: flex;
@@ -1742,7 +1968,8 @@
       gap: 0.75rem;
     }
 
-    .photo-controls-left, .photo-controls-right {
+    .photo-controls-left,
+    .photo-controls-right {
       display: flex;
       align-items: center;
       gap: 0.65rem;
@@ -1756,31 +1983,94 @@
     }
 
     @media (max-width: 768px) {
-      .clip-card { flex: 0 0 210px; }
-      .hero { height: 68vh; }
+      .clip-card {
+        flex: 0 0 210px;
+      }
+
+      .hero {
+        height: 68vh;
+      }
+
       .hero-bg-sharp {
         max-width: 95%;
         max-height: 85%;
       }
-      .hero-indicators { bottom: 72px; }
-      .nav-tags { display: none; }
-      .search-box { width: 150px; }
-      .search-box:focus-within { width: 185px; }
-      .modal-header { flex-direction: column; align-items: flex-start; }
-      .modal-controls { width: 100%; justify-content: flex-end; }
-      .episode-thumb-box { width: 110px; }
-      .episodes-container { padding: 1.2rem; }
-      .scroll-arrow { display: none; }
-      .player-poster-play-btn { width: 60px; height: 60px; font-size: 1.5rem; }
-      .profiles-grid { gap: 1.5rem; }
-      .profile-avatar, .default-avatar-box { width: 130px; height: 130px; }
-      .switch-profile-name { display: none; }
-      #trip-map-wrapper { height: 260px; }
-      #photo-player-modal { padding: 0.8rem 1rem; }
-      .photo-nav-arrow { width: 40px; height: 40px; font-size: 1.3rem; }
+
+      .hero-indicators {
+        bottom: 72px;
+      }
+
+      .nav-tags {
+        display: none;
+      }
+
+      .search-box {
+        width: 150px;
+      }
+
+      .search-box:focus-within {
+        width: 185px;
+      }
+
+      .modal-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .modal-controls {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .episode-thumb-box {
+        width: 110px;
+      }
+
+      .episodes-container {
+        padding: 1.2rem;
+      }
+
+      .scroll-arrow {
+        display: none;
+      }
+
+      .player-poster-play-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+      }
+
+      .profiles-grid {
+        gap: 1.5rem;
+      }
+
+      .profile-avatar,
+      .default-avatar-box {
+        width: 130px;
+        height: 130px;
+      }
+
+      .switch-profile-name {
+        display: none;
+      }
+
+      #trip-map-wrapper {
+        height: 260px;
+      }
+
+      #photo-player-modal {
+        padding: 0.8rem 1rem;
+      }
+
+      .photo-nav-arrow {
+        width: 40px;
+        height: 40px;
+        font-size: 1.3rem;
+      }
     }
   </style>
 </head>
+
 <body>
 
   <!-- Intro Audio hosted in GitHub Pages -->
@@ -1799,23 +2089,85 @@
     </div>
   </div>
 
-  <!-- 2. Profile Selection Gate -->
+  <!-- 2. Art Deco Birthday Edition Profile Selection Gate -->
   <div id="profile-gate">
-    <h1 class="gate-title">Who's Watching?</h1>
-    <div class="profiles-grid" id="profiles-grid">
-      <div class="profile-card" onclick="handleProfileSelect(0)">
-        <img class="profile-avatar" src="moran.jpg" alt="Moran" />
-        <span class="profile-name">Moran <span class="profile-lock-icon">🔒</span></span>
-      </div>
-      <div class="profile-card" onclick="handleProfileSelect(1)">
-        <div class="default-avatar-box">
-          <svg viewBox="0 0 100 100" width="95" height="95" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round">
-            <circle cx="35" cy="38" r="4" fill="#ffffff" stroke="none" />
-            <circle cx="65" cy="38" r="4" fill="#ffffff" stroke="none" />
-            <path d="M 30 62 Q 50 78 70 62" />
-          </svg>
+    <div class="deco-outer-frame">
+      <svg class="deco-corner tl" viewBox="0 0 100 100" fill="none">
+        <path d="M2 98 V2 H98" stroke="currentColor" stroke-width="2.5" />
+        <path d="M10 90 V10 H90" stroke="currentColor" stroke-width="1.5" />
+        <path d="M2 28 H28 V2" stroke="currentColor" stroke-width="2" />
+        <path d="M10 42 C24 42, 42 24, 42 10" stroke="currentColor" stroke-width="1.5" />
+        <path d="M18 18 L34 34 M28 18 L18 28" stroke="currentColor" stroke-width="1.3" />
+        <circle cx="23" cy="23" r="3" fill="currentColor" />
+      </svg>
+      <svg class="deco-corner tr" viewBox="0 0 100 100" fill="none">
+        <path d="M2 98 V2 H98" stroke="currentColor" stroke-width="2.5" />
+        <path d="M10 90 V10 H90" stroke="currentColor" stroke-width="1.5" />
+        <path d="M2 28 H28 V2" stroke="currentColor" stroke-width="2" />
+        <path d="M10 42 C24 42, 42 24, 42 10" stroke="currentColor" stroke-width="1.5" />
+        <path d="M18 18 L34 34 M28 18 L18 28" stroke="currentColor" stroke-width="1.3" />
+        <circle cx="23" cy="23" r="3" fill="currentColor" />
+      </svg>
+      <svg class="deco-corner bl" viewBox="0 0 100 100" fill="none">
+        <path d="M2 98 V2 H98" stroke="currentColor" stroke-width="2.5" />
+        <path d="M10 90 V10 H90" stroke="currentColor" stroke-width="1.5" />
+        <path d="M2 28 H28 V2" stroke="currentColor" stroke-width="2" />
+        <path d="M10 42 C24 42, 42 24, 42 10" stroke="currentColor" stroke-width="1.5" />
+        <path d="M18 18 L34 34 M28 18 L18 28" stroke="currentColor" stroke-width="1.3" />
+        <circle cx="23" cy="23" r="3" fill="currentColor" />
+      </svg>
+      <svg class="deco-corner br" viewBox="0 0 100 100" fill="none">
+        <path d="M2 98 V2 H98" stroke="currentColor" stroke-width="2.5" />
+        <path d="M10 90 V10 H90" stroke="currentColor" stroke-width="1.5" />
+        <path d="M2 28 H28 V2" stroke="currentColor" stroke-width="2" />
+        <path d="M10 42 C24 42, 42 24, 42 10" stroke="currentColor" stroke-width="1.5" />
+        <path d="M18 18 L34 34 M28 18 L18 28" stroke="currentColor" stroke-width="1.3" />
+        <circle cx="23" cy="23" r="3" fill="currentColor" />
+      </svg>
+
+      <svg class="deco-top-diamond" viewBox="0 0 200 34" fill="none">
+        <path d="M10 17 H65 L85 4 L100 17 L115 4 L135 17 H190" stroke="currentColor" stroke-width="2" />
+        <path d="M72 17 L100 30 L128 17" stroke="currentColor" stroke-width="1.8" />
+        <polygon points="100,9 108,17 100,25 92,17" fill="#0e0d0b" stroke="currentColor" stroke-width="1.8" />
+      </svg>
+      <svg class="deco-bottom-diamond" viewBox="0 0 200 34" fill="none">
+        <path d="M10 17 H65 L85 4 L100 17 L115 4 L135 17 H190" stroke="currentColor" stroke-width="2" />
+        <path d="M72 17 L100 30 L128 17" stroke="currentColor" stroke-width="1.8" />
+        <polygon points="100,9 108,17 100,25 92,17" fill="#0e0d0b" stroke="currentColor" stroke-width="1.8" />
+      </svg>
+
+      <div class="gate-brand-header">
+        <div class="gate-moranflix-title">MORANFLIX</div>
+        <div class="gate-edition-script">The Birthday Edition</div>
+        <h1 class="gate-title">Who's Watching?</h1>
+        <div class="gate-divider">
+          <span class="gate-divider-line"></span>
+          <span class="gate-divider-gem"></span>
+          <span class="gate-divider-line"></span>
         </div>
-        <span class="profile-name">Guest</span>
+      </div>
+
+      <div class="profiles-grid" id="profiles-grid">
+        <div class="profile-card" onclick="handleProfileSelect(0)">
+          <div class="profile-avatar-ring">
+            <img class="profile-avatar" src="moran.jpg" alt="Moran" />
+            <span class="profile-lock-badge">🔒</span>
+          </div>
+          <span class="profile-name">Moran</span>
+        </div>
+        <div class="profile-card" onclick="handleProfileSelect(1)">
+          <div class="profile-avatar-ring">
+            <div class="default-avatar-box">
+              <svg viewBox="0 0 100 100" width="84" height="84" fill="none" stroke="#d4af37" stroke-width="5.5"
+                stroke-linecap="round">
+                <circle cx="35" cy="38" r="4" fill="#d4af37" stroke="none" />
+                <circle cx="65" cy="38" r="4" fill="#d4af37" stroke="none" />
+                <path d="M 30 62 Q 50 78 70 62" />
+              </svg>
+            </div>
+          </div>
+          <span class="profile-name">Guest</span>
+        </div>
       </div>
     </div>
   </div>
@@ -1826,15 +2178,8 @@
       <div class="auth-dialog-icon">🔒</div>
       <h2 class="auth-dialog-title">Profile Locked</h2>
       <p class="auth-dialog-sub">Enter the password to access <strong id="pin-target-name">Moran</strong>'s profile.</p>
-      <input
-        type="password"
-        id="pin-input"
-        class="pin-input"
-        inputmode="numeric"
-        maxlength="12"
-        placeholder="••••••"
-        onkeydown="if(event.key === 'Enter') verifyPin()"
-      />
+      <input type="password" id="pin-input" class="pin-input" inputmode="numeric" maxlength="12" placeholder="••••••"
+        onkeydown="if(event.key === 'Enter') verifyPin()" />
       <div class="pin-error" id="pin-error"></div>
       <div class="auth-actions">
         <button class="btn-auth-secondary" onclick="closePinModal()">Cancel</button>
@@ -1848,7 +2193,8 @@
     <div class="auth-dialog">
       <div class="auth-dialog-icon">💎🔒</div>
       <h2 class="auth-dialog-title">Moran Only</h2>
-      <p class="auth-dialog-sub"><strong>Hidden Gems</strong> is an exclusive collection unlocked only on Moran's profile.</p>
+      <p class="auth-dialog-sub"><strong>Hidden Gems</strong> is an exclusive collection unlocked only on Moran's
+        profile.</p>
       <div class="auth-actions">
         <button class="btn-auth-secondary" onclick="closeRestrictedModal()">Stay as Guest</button>
         <button class="btn-auth-primary" onclick="promptMoranUnlockFromRestricted()">Unlock Moran</button>
@@ -1865,13 +2211,8 @@
     <div class="nav-right">
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input
-          type="text"
-          id="search-input"
-          class="search-input"
-          placeholder="Search titles, tags..."
-          oninput="handleSearchInput(this.value)"
-        />
+        <input type="text" id="search-input" class="search-input" placeholder="Search titles, tags..."
+          oninput="handleSearchInput(this.value)" />
         <button id="search-clear-btn" class="search-clear-btn" onclick="clearSearch()" title="Clear search">✕</button>
       </div>
       <button class="switch-profile-btn" onclick="openProfileGate()" title="Switch Profile">
@@ -2105,14 +2446,14 @@
             watchedClips: Array.isArray(parsed.watchedClips) ? parsed.watchedClips : []
           };
         }
-      } catch (_) {}
+      } catch (_) { }
       return { favorites: [], watchedClips: [] };
     }
 
     function saveUserActivity(state) {
       try {
         localStorage.setItem(getProfileStorageKey(), JSON.stringify(state));
-      } catch (_) {}
+      } catch (_) { }
     }
 
     function getItemKey(item) {
@@ -2334,8 +2675,8 @@
         const bgUrl = item.localThumbUrl
           ? item.localThumbUrl
           : (item.thumbFileId
-              ? getDriveThumbUrl(item.thumbFileId, 1600)
-              : (fallbackHeroConfig ? fallbackHeroConfig.resolvedBannerUrl : ''));
+            ? getDriveThumbUrl(item.thumbFileId, 1600)
+            : (fallbackHeroConfig ? fallbackHeroConfig.resolvedBannerUrl : ''));
         setHeroBackground(bgUrl);
 
         const watchedMark = isItemWatched(item) ? ' • ✓ Watched' : '';
@@ -2348,14 +2689,14 @@
         document.getElementById('hero-meta').textContent = isTrip
           ? `${item.tripData.totalSeasons} Countries • ${item.episodes.length} Cities • ${item.tripData.totalPhotos} Photos${watchedMark}`
           : (isSeries
-              ? `${item.episodes.length} Episodes • ${tagsLabel} • HD${watchedMark}`
-              : `99% Match • ${tagsLabel} • HD${watchedMark}`);
+            ? `${item.episodes.length} Episodes • ${tagsLabel} • HD${watchedMark}`
+            : `99% Match • ${tagsLabel} • HD${watchedMark}`);
 
         document.getElementById('hero-desc').textContent = isTrip
           ? `Explore our route across ${item.tripData.seasons.map(s => s.country).join(', ')} on an interactive dark map — click any country or city to relive the journey.`
           : (isSeries
-              ? `Relive every chapter of "${item.title}" — ${item.episodes.length} unforgettable episodes made just for you.`
-              : (item.subtitle || "A special moment from our journey together — press Play to watch now."));
+            ? `Relive every chapter of "${item.title}" — ${item.episodes.length} unforgettable episodes made just for you.`
+            : (item.subtitle || "A special moment from our journey together — press Play to watch now."));
 
         document.getElementById('hero-play-label').textContent = isTrip
           ? "🗺️ Explore Map"
@@ -2737,7 +3078,7 @@
             const parsed = JSON.parse(raw);
             if (parsed && parsed.index) return parsed.index;
           }
-        } catch (_) {}
+        } catch (_) { }
       }
       return null;
     }
@@ -2745,7 +3086,7 @@
     function saveCache(data) {
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-      } catch (_) {}
+      } catch (_) { }
     }
 
     function updateNavbarProfileBadge() {
@@ -2779,9 +3120,9 @@
       const rawProfiles = (profilesData && Array.isArray(profilesData.profiles) && profilesData.profiles.length > 0)
         ? profilesData.profiles
         : [
-            { name: hero.profileName || "Moran", avatar: hero.profileAvatar || "moran.jpg" },
-            { name: "Guest", avatar: "" }
-          ];
+          { name: hero.profileName || "Moran", avatar: hero.profileAvatar || "moran.jpg" },
+          { name: "Guest", avatar: "" }
+        ];
 
       resolvedProfiles = rawProfiles.map(prof => ({
         name: prof.name,
@@ -2797,21 +3138,24 @@
       if (gridEl) {
         gridEl.innerHTML = resolvedProfiles.map((prof, idx) => {
           const isMoran = prof.name.trim().toLowerCase() === "moran";
-          const lockBadge = isMoran ? `<span class="profile-lock-icon">🔒</span>` : '';
+          const lockBadge = isMoran ? `<span class="profile-lock-badge">🔒</span>` : '';
           const avatarHtml = prof.resolvedAvatarUrl
             ? `<img class="profile-avatar" src="${prof.resolvedAvatarUrl}" alt="${prof.name}" />`
             : `<div class="default-avatar-box">
-                 <svg viewBox="0 0 100 100" width="95" height="95" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round">
-                   <circle cx="35" cy="38" r="4" fill="#ffffff" stroke="none" />
-                   <circle cx="65" cy="38" r="4" fill="#ffffff" stroke="none" />
+                 <svg viewBox="0 0 100 100" width="84" height="84" fill="none" stroke="#d4af37" stroke-width="5.5" stroke-linecap="round">
+                   <circle cx="35" cy="38" r="4" fill="#d4af37" stroke="none" />
+                   <circle cx="65" cy="38" r="4" fill="#d4af37" stroke="none" />
                    <path d="M 30 62 Q 50 78 70 62" />
                  </svg>
                </div>`;
 
           return `
             <div class="profile-card" onclick="handleProfileSelect(${idx})">
-              ${avatarHtml}
-              <span class="profile-name">${prof.name} ${lockBadge}</span>
+              <div class="profile-avatar-ring">
+                ${avatarHtml}
+                ${lockBadge}
+              </div>
+              <span class="profile-name">${prof.name}</span>
             </div>
           `;
         }).join('');
@@ -2822,20 +3166,19 @@
       const parsedCsvItems = csvText ? parseContentCsvToCatalog(csvText, driveIndex) : [];
       const tripItem = tripJsonData ? buildTripSeriesCatalogItem(tripJsonData) : null;
       if (tripItem) {
-  const tripYear = 2012; // שנת הטיול בדרום-מזרח אסיה
-  const insertIdx = parsedCsvItems.findIndex(item => {
-    if (!(item.tags || []).includes('Trips')) return false;
-    const match = (item.title || '').match(/\b(19|20)\d{2}\b/);
-    return match && parseInt(match[0], 10) <= tripYear;
-  });
-  if (insertIdx === -1) {
-    parsedCsvItems.push(tripItem);
-  } else {
-    parsedCsvItems.splice(insertIdx, 0, tripItem);
-  }
-}
-catalogItems = parsedCsvItems;
-catalogItems = parsedCsvItems;
+        const tripYear = 2012; // שנת הטיול בדרום-מזרח אסיה
+        const insertIdx = parsedCsvItems.findIndex(item => {
+          if (!(item.tags || []).includes('Trips')) return false;
+          const match = (item.title || '').match(/\b(19|20)\d{2}\b/);
+          return match && parseInt(match[0], 10) <= tripYear;
+        });
+        if (insertIdx === -1) {
+          parsedCsvItems.push(tripItem);
+        } else {
+          parsedCsvItems.splice(insertIdx, 0, tripItem);
+        }
+      }
+      catalogItems = parsedCsvItems;
 
       if (catalogItems.length > 0) {
         buildNavTags();
@@ -2974,8 +3317,8 @@ catalogItems = parsedCsvItems;
       const subText = isLocked
         ? 'Locked • Moran Only'
         : (isTrip
-            ? `${item.episodes.length} Cities • ${item.tripData.totalPhotos} Photos`
-            : (isSeries ? `${item.episodes.length} Episodes` : (item.subtitle || '')));
+          ? `${item.episodes.length} Cities • ${item.tripData.totalPhotos} Photos`
+          : (isSeries ? `${item.episodes.length} Episodes` : (item.subtitle || '')));
 
       const centerIcon = isLocked ? '🔒' : (isTrip ? '🗺️' : (isSeries ? '☰' : '▶'));
 
@@ -3131,43 +3474,43 @@ catalogItems = parsedCsvItems;
     /* =========================================
        INTERACTIVE TRIP MAP & SEASON MODAL
        ========================================= */
-function openTripMapModal(tripSeriesItem) {
-    const trip = tripSeriesItem.tripData;
-    if (!trip) return;
+    function openTripMapModal(tripSeriesItem) {
+      const trip = tripSeriesItem.tripData;
+      if (!trip) return;
 
-    document.getElementById('series-banner').style.display = 'none';
-    document.getElementById('trip-map-wrapper').classList.add('active');
-    document.getElementById('season-selector-bar').classList.add('active');
-    document.getElementById('series-modal').classList.add('open');
+      document.getElementById('series-banner').style.display = 'none';
+      document.getElementById('trip-map-wrapper').classList.add('active');
+      document.getElementById('season-selector-bar').classList.add('active');
+      document.getElementById('series-modal').classList.add('open');
 
-    const seasonBar = document.getElementById('season-selector-bar');
-    seasonBar.innerHTML = trip.seasons.map((s, idx) => `
+      const seasonBar = document.getElementById('season-selector-bar');
+      seasonBar.innerHTML = trip.seasons.map((s, idx) => `
       <button class="season-pill-btn ${idx === activeTripSeasonIdx ? 'active' : ''}" onclick="selectTripSeason(${idx})">
         Season ${s.seasonNumber}: ${s.country} (${(s.episodes || []).length})
       </button>
     `).join('');
 
-    setTimeout(() => {
-      if (!tripLeafletMap) {
-        tripLeafletMap = L.map('trip-leaflet-map', {
-          zoomControl: true,
-          attributionControl: false
-        }).setView([20.0, 105.0], 4); // Always set an initial view so tiles load immediately
+      setTimeout(() => {
+        if (!tripLeafletMap) {
+          tripLeafletMap = L.map('trip-leaflet-map', {
+            zoomControl: true,
+            attributionControl: false
+          }).setView([20.0, 105.0], 4); // Always set an initial view so tiles load immediately
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 18
-        }).addTo(tripLeafletMap);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18
+          }).addTo(tripLeafletMap);
 
-        tripRouteLayer = L.layerGroup().addTo(tripLeafletMap);
-        tripMarkersLayer = L.layerGroup().addTo(tripLeafletMap);
-      }
+          tripRouteLayer = L.layerGroup().addTo(tripLeafletMap);
+          tripMarkersLayer = L.layerGroup().addTo(tripLeafletMap);
+        }
 
-      tripLeafletMap.invalidateSize();
-      drawFullTripRoute(trip);
-      selectTripSeason(activeTripSeasonIdx, true);
-      setTimeout(() => tripLeafletMap && tripLeafletMap.invalidateSize(), 300);
-    }, 100);
-  }
+        tripLeafletMap.invalidateSize();
+        drawFullTripRoute(trip);
+        selectTripSeason(activeTripSeasonIdx, true);
+        setTimeout(() => tripLeafletMap && tripLeafletMap.invalidateSize(), 300);
+      }, 100);
+    }
 
     function drawFullTripRoute(trip) {
       if (!tripRouteLayer) return;
@@ -3204,81 +3547,81 @@ function openTripMapModal(tripSeriesItem) {
       document.getElementById('trip-map-hint').textContent = '🌏 Full 5-Country Route • Click any pin to zoom in';
     }
 
-function selectTripSeason(seasonIdx, skipFly = false) {
-    if (!tripJsonData || !tripJsonData.seasons) return;
-    activeTripSeasonIdx = seasonIdx;
-    const season = tripJsonData.seasons[seasonIdx];
-    if (!season) return;
+    function selectTripSeason(seasonIdx, skipFly = false) {
+      if (!tripJsonData || !tripJsonData.seasons) return;
+      activeTripSeasonIdx = seasonIdx;
+      const season = tripJsonData.seasons[seasonIdx];
+      if (!season) return;
 
-    document.querySelectorAll('.season-pill-btn').forEach((btn, idx) => {
-      btn.classList.toggle('active', idx === seasonIdx);
-    });
-
-    if (tripLeafletMap && tripMarkersLayer) {
-      tripMarkersLayer.clearLayers();
-      const cityBounds = [];
-
-      tripJsonData.seasons.forEach((otherSeason, oIdx) => {
-        if (oIdx === seasonIdx || otherSeason.lat == null || otherSeason.lng == null) return;
-        const countryIcon = L.divIcon({
-          className: 'trip-pin-country',
-          iconSize: [14, 14],
-          iconAnchor: [7, 7]
-        });
-        L.marker([Number(otherSeason.lat), Number(otherSeason.lng)], { icon: countryIcon })
-          .bindTooltip(`Season ${otherSeason.seasonNumber}: ${otherSeason.country}`, {
-            direction: 'top',
-            className: 'trip-dark-tooltip'
-          })
-          .on('click', () => selectTripSeason(oIdx))
-          .addTo(tripMarkersLayer);
+      document.querySelectorAll('.season-pill-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === seasonIdx);
       });
 
-      (season.episodes || []).forEach((ep, epIdx) => {
-        if (ep.lat != null && ep.lng != null) {
-          const lat = Number(ep.lat);
-          const lng = Number(ep.lng);
-          cityBounds.push([lat, lng]);
-          const cityIcon = L.divIcon({
-            className: 'trip-pin-city',
-            iconSize: [16, 16],
-            iconAnchor: [8, 8]
+      if (tripLeafletMap && tripMarkersLayer) {
+        tripMarkersLayer.clearLayers();
+        const cityBounds = [];
+
+        tripJsonData.seasons.forEach((otherSeason, oIdx) => {
+          if (oIdx === seasonIdx || otherSeason.lat == null || otherSeason.lng == null) return;
+          const countryIcon = L.divIcon({
+            className: 'trip-pin-country',
+            iconSize: [14, 14],
+            iconAnchor: [7, 7]
           });
-          L.marker([lat, lng], { icon: cityIcon })
-            .bindTooltip(`▶ ${ep.title} (${ep.photoCount || (ep.photos || []).length} photos)`, {
+          L.marker([Number(otherSeason.lat), Number(otherSeason.lng)], { icon: countryIcon })
+            .bindTooltip(`Season ${otherSeason.seasonNumber}: ${otherSeason.country}`, {
               direction: 'top',
               className: 'trip-dark-tooltip'
             })
-            .on('click', () => openTripCitySlideshow(seasonIdx, epIdx))
+            .on('click', () => selectTripSeason(oIdx))
             .addTo(tripMarkersLayer);
+        });
+
+        (season.episodes || []).forEach((ep, epIdx) => {
+          if (ep.lat != null && ep.lng != null) {
+            const lat = Number(ep.lat);
+            const lng = Number(ep.lng);
+            cityBounds.push([lat, lng]);
+            const cityIcon = L.divIcon({
+              className: 'trip-pin-city',
+              iconSize: [16, 16],
+              iconAnchor: [8, 8]
+            });
+            L.marker([lat, lng], { icon: cityIcon })
+              .bindTooltip(`▶ ${ep.title} (${ep.photoCount || (ep.photos || []).length} photos)`, {
+                direction: 'top',
+                className: 'trip-dark-tooltip'
+              })
+              .on('click', () => openTripCitySlideshow(seasonIdx, epIdx))
+              .addTo(tripMarkersLayer);
+          }
+        });
+
+        if (cityBounds.length > 1) {
+          tripLeafletMap.fitBounds(cityBounds, { padding: [55, 55], maxZoom: 8 });
+        } else if (cityBounds.length === 1) {
+          tripLeafletMap.setView(cityBounds[0], 7);
+        } else if (season.lat != null && season.lng != null) {
+          tripLeafletMap.setView([Number(season.lat), Number(season.lng)], 6);
         }
-      });
-
-      if (cityBounds.length > 1) {
-        tripLeafletMap.fitBounds(cityBounds, { padding: [55, 55], maxZoom: 8 });
-      } else if (cityBounds.length === 1) {
-        tripLeafletMap.setView(cityBounds[0], 7);
-      } else if (season.lat != null && season.lng != null) {
-        tripLeafletMap.setView([Number(season.lat), Number(season.lng)], 6);
       }
-    }
 
-    document.getElementById('trip-map-hint').textContent =
-      `📍 Season ${season.seasonNumber}: ${season.country} • Click a city pin or episode below`;
+      document.getElementById('trip-map-hint').textContent =
+        `📍 Season ${season.seasonNumber}: ${season.country} • Click a city pin or episode below`;
 
-    const activity = getUserActivity();
-    const seriesTitle = tripJsonData.title || "The Big Asia Trip";
-    const episodes = season.episodes || [];
-    document.getElementById('episodes-heading').textContent =
-      `Season ${season.seasonNumber}: ${season.country} (${episodes.length} Cities)`;
+      const activity = getUserActivity();
+      const seriesTitle = tripJsonData.title || "The Big Asia Trip";
+      const episodes = season.episodes || [];
+      document.getElementById('episodes-heading').textContent =
+        `Season ${season.seasonNumber}: ${season.country} (${episodes.length} Cities)`;
 
-    const listEl = document.getElementById('episodes-list');
-    listEl.innerHTML = episodes.map((ep, epIdx) => {
-      const epObj = { title: ep.title, seriesName: seriesTitle };
-      const watchedHtml = isClipWatched(epObj, activity) ? `<span class="ep-watched-tag">✓ Watched</span>` : '';
-      const count = ep.photoCount || (ep.photos ? ep.photos.length : 0);
+      const listEl = document.getElementById('episodes-list');
+      listEl.innerHTML = episodes.map((ep, epIdx) => {
+        const epObj = { title: ep.title, seriesName: seriesTitle };
+        const watchedHtml = isClipWatched(epObj, activity) ? `<span class="ep-watched-tag">✓ Watched</span>` : '';
+        const count = ep.photoCount || (ep.photos ? ep.photos.length : 0);
 
-      return `
+        return `
         <div class="episode-row" onclick="openTripCitySlideshow(${seasonIdx}, ${epIdx})">
           <div class="episode-num">${epIdx + 1}</div>
           <div class="episode-thumb-box">
@@ -3291,8 +3634,8 @@ function selectTripSeason(seasonIdx, skipFly = false) {
           </div>
         </div>
       `;
-    }).join('');
-  }
+      }).join('');
+    }
 
     /* =========================================
        TRIP PHOTO SLIDESHOW PLAYER
@@ -3652,7 +3995,7 @@ function selectTripSeason(seasonIdx, skipFly = false) {
       pendingEmbedUrl = '';
 
       if (document.getElementById('series-modal').classList.contains('open') &&
-          !document.getElementById('trip-map-wrapper').classList.contains('active')) {
+        !document.getElementById('trip-map-wrapper').classList.contains('active')) {
         const seriesTitle = document.getElementById('series-modal-title').textContent;
         const seriesItem = catalogItems.find(i => i.type === 'series' && i.title === seriesTitle);
         if (seriesItem) openSeriesModal(seriesItem);
@@ -3731,4 +4074,5 @@ function selectTripSeason(seasonIdx, skipFly = false) {
     init();
   </script>
 </body>
+
 </html>
