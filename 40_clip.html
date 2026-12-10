@@ -1779,19 +1779,10 @@
     }
 
     .iframe-wrapper iframe {
-      position: absolute;
-      top: -48px;
-      left: 0;
       width: 100%;
-      height: calc(100% + 56px);
+      height: 100%;
       border: none;
       display: block;
-    }
-
-    .iframe-wrapper:fullscreen iframe,
-    .iframe-wrapper:-webkit-full-screen iframe {
-      top: 0;
-      height: 100%;
     }
 
     .player-poster-overlay {
@@ -1999,33 +1990,6 @@
     }
 
     @media (max-width: 768px) {
-      #player-modal {
-        padding: 0.75rem 0;
-        justify-content: center;
-      }
-
-      #player-modal .modal-header {
-        padding: 0 1rem;
-      }
-
-      .iframe-wrapper {
-        border-radius: 0;
-        aspect-ratio: 16 / 9;
-        height: auto;
-        min-height: unset;
-      }
-
-      .iframe-wrapper iframe {
-        top: -48px;
-        height: calc(100% + 56px);
-      }
-
-      .iframe-wrapper:fullscreen iframe,
-      .iframe-wrapper:-webkit-full-screen iframe {
-        top: 0;
-        height: 100%;
-      }
-
       .clip-card {
         flex: 0 0 210px;
       }
@@ -3209,7 +3173,7 @@
       const parsedCsvItems = csvText ? parseContentCsvToCatalog(csvText, driveIndex) : [];
       const tripItem = tripJsonData ? buildTripSeriesCatalogItem(tripJsonData) : null;
       if (tripItem) {
-        const tripYear = 2012; // שנת הטיול בדרום-מזרח אסיה
+        const tripYear = 2012;
         const insertIdx = parsedCsvItems.findIndex(item => {
           if (!(item.tags || []).includes('Trips')) return false;
           const match = (item.title || '').match(/\b(19|20)\d{2}\b/);
@@ -3557,7 +3521,7 @@
           tripLeafletMap = L.map('trip-leaflet-map', {
             zoomControl: true,
             attributionControl: false
-          }).setView([20.0, 105.0], 4); // Always set an initial view so tiles load immediately
+          }).setView([20.0, 105.0], 4);
 
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18
@@ -3723,7 +3687,6 @@
       document.getElementById('photo-modal-subtitle').textContent =
         `Season ${season.seasonNumber} • Episode ${epIdx + 1} (${activePhotoEpisode.photos.length} Photos)`;
 
-      // Mark episode as watched when opened
       markClipWatched({
         title: ep.title,
         seriesName: activePhotoEpisode.seriesName
@@ -3746,7 +3709,6 @@
         imgEl.style.opacity = '1';
       }, 120);
 
-      // Preload next 2 photos smoothly
       for (let offset = 1; offset <= 2; offset++) {
         const preloadIdx = (activePhotoIdx + offset) % total;
         const preImg = new Image();
@@ -3787,7 +3749,6 @@
         if (activePhotoIdx < activePhotoEpisode.photos.length - 1) {
           stepPhoto(1);
         } else {
-          // Advance automatically to the next city at the end of the episode
           playNextTripCity();
         }
       }, 4200);
@@ -3855,7 +3816,6 @@
       document.getElementById('photo-player-modal').classList.remove('open');
       activePhotoEpisode = null;
 
-      // Refresh episode list watched tags if trip modal is open underneath
       if (document.getElementById('trip-map-wrapper').classList.contains('active')) {
         selectTripSeason(activeTripSeasonIdx, true);
       }
@@ -3870,7 +3830,6 @@
         return;
       }
 
-      // Reset UI to Standard Video Series Banner
       document.getElementById('trip-map-wrapper').classList.remove('active');
       document.getElementById('season-selector-bar').classList.remove('active');
       document.getElementById('series-banner').style.display = 'flex';
@@ -4022,7 +3981,6 @@
       const videoFrame = document.getElementById('video-frame');
 
       videoFrame.src = '';
-      videoFrame.style.display = 'block';
 
       if (clip.thumbFileId) {
         posterImg.dataset.fb = '';
@@ -4042,25 +4000,13 @@
       }
     }
 
-    function fallbackToDriveIframe() {
-      const nativePlayer = document.getElementById('native-video-player');
-      const videoFrame = document.getElementById('video-frame');
-      nativePlayer.pause();
-      nativePlayer.removeAttribute('src');
-      nativePlayer.style.display = 'none';
-      videoFrame.style.display = 'block';
-      videoFrame.src = pendingEmbedUrl;
-    }
-
     function startVideoPlayback() {
       const clip = activePlaylist[activeQueueIndex];
       if (clip) {
         markClipWatched(clip);
       }
       document.getElementById('player-poster-overlay').classList.remove('visible');
-      const videoFrame = document.getElementById('video-frame');
-      videoFrame.style.display = 'block';
-      videoFrame.src = pendingEmbedUrl;
+      document.getElementById('video-frame').src = pendingEmbedUrl;
     }
 
     function closePlayerModal() {
@@ -4090,17 +4036,12 @@
     }
 
     function toggleFullscreen() {
-      const nativePlayer = document.getElementById('native-video-player');
-      const elem = (nativePlayer && nativePlayer.style.display !== 'none')
-        ? nativePlayer
-        : document.getElementById('iframe-container');
+      const elem = document.getElementById('iframe-container');
       if (!document.fullscreenElement) {
         if (elem.requestFullscreen) {
           elem.requestFullscreen();
         } else if (elem.webkitRequestFullscreen) {
           elem.webkitRequestFullscreen();
-        } else if (elem.webkitEnterFullscreen) {
-          elem.webkitEnterFullscreen();
         }
       } else {
         if (document.exitFullscreen) {
@@ -4114,7 +4055,6 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      // Photo Slideshow keyboard shortcuts
       if (document.getElementById('photo-player-modal').classList.contains('open')) {
         if (e.key === 'Escape') {
           closePhotoPlayer();
