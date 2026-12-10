@@ -1991,7 +1991,7 @@
 
     @media (max-width: 768px) {
       #player-modal {
-        padding: 0.75rem 0;
+        padding: 0.5rem 0;
         justify-content: center;
       }
 
@@ -2001,8 +2001,9 @@
 
       .iframe-wrapper {
         border-radius: 0;
-        aspect-ratio: 16 / 10;
-        min-height: 240px;
+        aspect-ratio: unset;
+        width: 100%;
+        height: 380px;
       }
 
       .clip-card {
@@ -4001,14 +4002,9 @@
       const posterOverlay = document.getElementById('player-poster-overlay');
       const posterImg = document.getElementById('player-poster-img');
       const videoFrame = document.getElementById('video-frame');
-      const nativePlayer = document.getElementById('native-video-player');
 
       videoFrame.src = '';
-      videoFrame.style.display = 'none';
-      nativePlayer.pause();
-      nativePlayer.removeAttribute('src');
-      nativePlayer.load();
-      nativePlayer.style.display = 'none';
+      videoFrame.style.display = 'block';
 
       if (clip.thumbFileId) {
         posterImg.dataset.fb = '';
@@ -4044,34 +4040,15 @@
         markClipWatched(clip);
       }
       document.getElementById('player-poster-overlay').classList.remove('visible');
-
-      const nativePlayer = document.getElementById('native-video-player');
       const videoFrame = document.getElementById('video-frame');
-
-      if (!clip || !clip.videoFileId) {
-        videoFrame.style.display = 'block';
-        videoFrame.src = pendingEmbedUrl;
-        return;
-      }
-
-      const directStreamUrl = `https://drive.google.com/uc?export=download&id=${clip.videoFileId}`;
-      nativePlayer.onerror = fallbackToDriveIframe;
-      nativePlayer.style.display = 'block';
-      nativePlayer.src = directStreamUrl;
-      nativePlayer.play().catch(() => { });
+      videoFrame.style.display = 'block';
+      videoFrame.src = pendingEmbedUrl;
     }
 
     function closePlayerModal() {
-      const nativePlayer = document.getElementById('native-video-player');
-      nativePlayer.pause();
-      nativePlayer.removeAttribute('src');
-      nativePlayer.load();
-      nativePlayer.style.display = 'none';
-
       document.getElementById('player-modal').classList.remove('open');
       document.getElementById('player-poster-overlay').classList.remove('visible');
       document.getElementById('video-frame').src = '';
-      document.getElementById('video-frame').style.display = 'none';
       pendingEmbedUrl = '';
 
       if (document.getElementById('series-modal').classList.contains('open') &&
