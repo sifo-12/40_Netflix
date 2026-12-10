@@ -1778,15 +1778,20 @@
       position: relative;
     }
 
-    /* Crop Google Drive top bar & bottom timeline outside the frame */
     .iframe-wrapper iframe {
       position: absolute;
-      top: -64px;
+      top: -48px;
       left: 0;
       width: 100%;
-      height: calc(100% + 128px);
+      height: calc(100% + 56px);
       border: none;
       display: block;
+    }
+
+    .iframe-wrapper:fullscreen iframe,
+    .iframe-wrapper:-webkit-full-screen iframe {
+      top: 0;
+      height: 100%;
     }
 
     .player-poster-overlay {
@@ -2011,8 +2016,8 @@
       }
 
       .iframe-wrapper iframe {
-        top: -76px;
-        height: calc(100% + 152px);
+        top: -48px;
+        height: calc(100% + 56px);
       }
 
       .iframe-wrapper:fullscreen iframe,
