@@ -2884,9 +2884,22 @@
     function finishIntro() {
       if (introTimer) clearTimeout(introTimer);
       const audio = document.getElementById('intro-audio');
-      audio.pause();
-      audio.currentTime = 0;
-      document.getElementById('intro-screen').classList.add('fade-out');
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      const intro = document.getElementById('intro-screen');
+      if (intro) {
+        intro.classList.add('fade-out');
+        setTimeout(() => { intro.style.display = 'none'; }, 850);
+      }
+      setTimeout(() => {
+        const firstProfile = document.querySelector('#profile-gate .profile-card');
+        if (firstProfile) {
+          firstProfile.setAttribute('tabindex', '0');
+          firstProfile.focus();
+        }
+      }, 200);
     }
 
     /* =========================================
@@ -4125,9 +4138,9 @@
        GOOGLE TV D-PAD SPATIAL NAVIGATION ENGINE (V2)
        ========================================= */
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => { });
-      });
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.unregister());
+      }).catch(() => {});
     }
 
     // 1. מניעת חיתוך התוכן העליון ע"י גובה ה-Header הדינמי
