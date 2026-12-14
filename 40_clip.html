@@ -93,10 +93,12 @@
       transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    #start-experience-btn:hover {
-      background-color: var(--netflix-red);
-      transform: scale(1.06);
-      box-shadow: 0 0 40px rgba(229, 9, 20, 0.75);
+    #start-experience-btn:hover,
+    #start-experience-btn:focus {
+      background-color: var(--netflix-red) !important;
+      transform: scale(1.08) !important;
+      box-shadow: 0 0 40px rgba(229, 9, 20, 0.95) !important;
+      border-color: #ffffff !important;
     }
 
     #logo-animation-stage {
@@ -4366,6 +4368,19 @@
         }
       }
     }, true);
+
+    
+    function focusStartButton() {
+      const btn = document.getElementById('start-experience-btn');
+      const intro = document.getElementById('intro-screen');
+      if (btn && intro && !intro.classList.contains('fade-out') && btn.style.display !== 'none') {
+        btn.setAttribute('tabindex', '0');
+        btn.focus();
+      }
+    }
+    window.addEventListener('load', focusStartButton);
+    window.addEventListener('focus', focusStartButton);
+    setTimeout(focusStartButton, 200);
 
     init();
   </script>
