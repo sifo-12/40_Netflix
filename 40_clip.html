@@ -93,12 +93,10 @@
       transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    #start-experience-btn:hover,
-    #start-experience-btn:focus {
-      background-color: var(--netflix-red) !important;
-      transform: scale(1.08) !important;
-      box-shadow: 0 0 40px rgba(229, 9, 20, 0.95) !important;
-      border-color: #ffffff !important;
+    #start-experience-btn:hover {
+      background-color: var(--netflix-red);
+      transform: scale(1.06);
+      box-shadow: 0 0 40px rgba(229, 9, 20, 0.75);
     }
 
     #logo-animation-stage {
@@ -2081,14 +2079,25 @@
     }
 
     /* =========================================
-
-      /* מניעת חיתוך של ה-Hero / הסרט העליון ע"י שורות הקטגוריות */
-    header {
-      padding-bottom: 10px;
-      background: linear-gradient(to bottom, rgba(20, 20, 20, 0.98) 75%, rgba(20, 20, 20, 0));
+       GOOGLE TV / D-PAD REMOTE FOCUS STYLING
+       ========================================= */
+    .tv-focusable:focus {
+      outline: 3.5px solid #ffffff !important;
+      outline-offset: 4px;
+      box-shadow: 0 0 26px rgba(229, 9, 20, 0.9) !important;
+      transform: scale(1.06);
+      z-index: 30;
     }
 
-    >>>>>>>47f19c7 (Update MORANFLIX TV layout and circular icon)
+    .profile-card.tv-focusable:focus .profile-avatar-ring {
+      transform: scale(1.1);
+      box-shadow: 0 0 32px rgba(212, 175, 55, 0.95);
+    }
+
+    .clip-card.tv-focusable:focus .play-icon-badge {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
   </style>
 </head>
 
@@ -2886,22 +2895,9 @@
     function finishIntro() {
       if (introTimer) clearTimeout(introTimer);
       const audio = document.getElementById('intro-audio');
-      if (audio) {
-        audio.pause();
-        audio.currentTime = 0;
-      }
-      const intro = document.getElementById('intro-screen');
-      if (intro) {
-        intro.classList.add('fade-out');
-        setTimeout(() => { intro.style.display = 'none'; }, 850);
-      }
-      setTimeout(() => {
-        const firstProfile = document.querySelector('#profile-gate .profile-card');
-        if (firstProfile) {
-          firstProfile.setAttribute('tabindex', '0');
-          firstProfile.focus();
-        }
-      }, 200);
+      audio.pause();
+      audio.currentTime = 0;
+      document.getElementById('intro-screen').classList.add('fade-out');
     }
 
     /* =========================================
@@ -3321,22 +3317,7 @@
       document.querySelectorAll('.nav-tag-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tag === selectedTag);
       });
-
-      const heroEl = document.getElementById('hero-section');
-      const mainEl = document.getElementById('rows-container');
-      const isSearching = searchQuery.trim().length > 0;
-
-      if (selectedTag === 'ALL' && !isSearching) {
-        heroEl.classList.remove('hidden-for-search');
-        mainEl.classList.remove('search-active');
-        buildHeroSpotlightPool();
-      } else if (selectedTag !== 'ALL') {
-        heroEl.classList.add('hidden-for-search');
-        mainEl.classList.add('search-active');
-      }
-
       renderRows(selectedTag);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function scrollRow(btn, direction) {
@@ -4133,50 +4114,16 @@
       }
     });
     /* =========================================
-<<<<<<< HEAD
            GOOGLE TV D-PAD SPATIAL NAVIGATION ENGINE
            ========================================= */
-=======
-       GOOGLE TV D-PAD SPATIAL NAVIGATION ENGINE (V2)
-       ========================================= */
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        regs.forEach(r => r.unregister());
-      }).catch(() => {});
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => { });
+      });
     }
-
-    // 1. מניעת חיתוך התוכן העליון ע"י גובה ה-Header הדינמי
-    function adjustContentOffsetForHeader() {
-      const header = document.querySelector('header');
-      const hero = document.querySelector('.hero, #hero, .featured-hero, main');
-      if (header && hero) {
-        const h = header.getBoundingClientRect().height;
-        if (h > 0) {
-          hero.style.marginTop = (h + 12) + 'px';
-        }
-      }
-    }
-    window.addEventListener('load', adjustContentOffsetForHeader);
-    window.addEventListener('resize', adjustContentOffsetForHeader);
-    setTimeout(adjustContentOffsetForHeader, 400);
-
-    // 2. שחזור תצוגת ה-Hero המומלצת בעת לחיצה על "All"
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      const label = (btn.textContent || '').trim().toLowerCase();
-      if (label === 'all') {
-        const heroEl = document.querySelector('.hero, #hero, .featured-section, .hero-banner');
-        if (heroEl) {
-          heroEl.style.display = '';
-          heroEl.classList.remove('hidden');
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setTimeout(adjustContentOffsetForHeader, 50);
-      }
-    });
 
     function getVisibleFocusables() {
+      // Restrict focus to the topmost open modal or screen
       const modalPriority = [
         'pin-modal',
         'restricted-modal',
@@ -4260,27 +4207,22 @@
         let primaryDist = 0;
         let secondaryDist = 0;
 
-        if (direction === 'ArrowRight' && dx > 10) {
-          // נעילת תנועה אופקית לאותה שורה בלבד (מונע קפיצה לקטגוריות)
-          if (Math.abs(dy) <= Math.max(cRect.height, r.height) * 0.75) {
-            valid = true;
-            primaryDist = dx;
-            secondaryDist = Math.abs(dy) * 4;
-          }
-        } else if (direction === 'ArrowLeft' && dx < -10) {
-          if (Math.abs(dy) <= Math.max(cRect.height, r.height) * 0.75) {
-            valid = true;
-            primaryDist = -dx;
-            secondaryDist = Math.abs(dy) * 4;
-          }
-        } else if (direction === 'ArrowDown' && dy > 15) {
+        if (direction === 'ArrowRight' && dx > 12) {
+          valid = true;
+          primaryDist = dx;
+          secondaryDist = Math.abs(dy) * 2.6;
+        } else if (direction === 'ArrowLeft' && dx < -12) {
+          valid = true;
+          primaryDist = -dx;
+          secondaryDist = Math.abs(dy) * 2.6;
+        } else if (direction === 'ArrowDown' && dy > 12) {
           valid = true;
           primaryDist = dy;
-          secondaryDist = Math.abs(dx) * 1.2;
-        } else if (direction === 'ArrowUp' && dy < -15) {
+          secondaryDist = Math.abs(dx) * 1.4;
+        } else if (direction === 'ArrowUp' && dy < -12) {
           valid = true;
           primaryDist = -dy;
-          secondaryDist = Math.abs(dx) * 1.2;
+          secondaryDist = Math.abs(dx) * 1.4;
         }
 
         if (valid) {
@@ -4299,6 +4241,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
+      // Skip spatial navigation inside text inputs or photo slideshow left/right scrubbing
       const tag = document.activeElement ? document.activeElement.tagName : '';
       const photoOpen = document.getElementById('photo-player-modal').classList.contains('open');
 
@@ -4315,6 +4258,7 @@
         }
       } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
         if (tag === 'INPUT') return;
+        // Map Android TV Back button to close active modals
         if (document.getElementById('pin-modal').classList.contains('open')) {
           e.preventDefault();
           closePinModal();
@@ -4334,54 +4278,13 @@
       }
     });
 
+    // Auto-focus first available element periodically when modals open
     setInterval(() => {
       const items = getVisibleFocusables();
       if (items.length > 0 && (!document.activeElement || !items.some(i => i.el === document.activeElement))) {
         items[0].el.focus({ preventScroll: true });
       }
     }, 600);
-    
-    window.addEventListener('DOMContentLoaded', () => {
-      const startBtn = document.getElementById('start-experience-btn');
-      if (startBtn) {
-        startBtn.setAttribute('tabindex', '0');
-        startBtn.focus();
-        startBtn.addEventListener('keydown', (ev) => {
-          if (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13 || ev.keyCode === 23) {
-            ev.preventDefault();
-            startIntro();
-          }
-        });
-      }
-    });
-
-    // universal_enter_installed
-
-    document.addEventListener('keydown', (e) => {
-      const intro = document.getElementById('intro-screen');
-      const startBtn = document.getElementById('start-experience-btn');
-      if (intro && !intro.classList.contains('fade-out') && startBtn && startBtn.style.display !== 'none') {
-        if (['Enter', 'NumpadEnter', ' ', 'Select', 'Accept'].includes(e.key) || e.keyCode === 13 || e.keyCode === 23) {
-          e.preventDefault();
-          e.stopPropagation();
-          startIntro();
-        }
-      }
-    }, true);
-
-    
-    function focusStartButton() {
-      const btn = document.getElementById('start-experience-btn');
-      const intro = document.getElementById('intro-screen');
-      if (btn && intro && !intro.classList.contains('fade-out') && btn.style.display !== 'none') {
-        btn.setAttribute('tabindex', '0');
-        btn.focus();
-      }
-    }
-    window.addEventListener('load', focusStartButton);
-    window.addEventListener('focus', focusStartButton);
-    setTimeout(focusStartButton, 200);
-
     init();
   </script>
 </body>
