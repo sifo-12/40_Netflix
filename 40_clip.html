@@ -4325,6 +4325,21 @@
         items[0].el.focus({ preventScroll: true });
       }
     }, 600);
+    
+    window.addEventListener('DOMContentLoaded', () => {
+      const startBtn = document.getElementById('start-experience-btn');
+      if (startBtn) {
+        startBtn.setAttribute('tabindex', '0');
+        startBtn.focus();
+        startBtn.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ' || ev.keyCode === 13 || ev.keyCode === 23) {
+            ev.preventDefault();
+            startIntro();
+          }
+        });
+      }
+    });
+
     init();
   </script>
 </body>
