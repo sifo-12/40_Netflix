@@ -4193,11 +4193,21 @@
       const cx = cRect.left + cRect.width / 2;
       const cy = cRect.top + cRect.height / 2;
 
+      const inHeader = !!current.el.closest('header');
+      // אם אנחנו בתוך הסרטים/Hero ולוחצים למעלה, נבדוק אם יש עוד תוכן מעלינו לפני שמרשים לקפוץ ל-Header
+      const hasContentAbove = !inHeader && direction === 'ArrowUp' && items.some(item => {
+        if (item.el === current.el || item.el.closest('header')) return false;
+        const iy = item.rect.top + item.rect.height / 2;
+        return (iy - cy) < -12;
+      });
+
       let best = null;
       let bestScore = Infinity;
 
       for (const item of items) {
         if (item.el === current.el) continue;
+        // חסימת קפיצה ל-Header כל עוד יש שורות סרטים או Hero מעלינו
+        if (hasContentAbove && item.el.closest('header')) continue;
         const r = item.rect;
         const ix = r.left + r.width / 2;
         const iy = r.top + r.height / 2;
@@ -4237,7 +4247,8 @@
 
       if (best) {
         best.el.focus({ preventScroll: true });
-        best.el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        const scrollBlock = (direction === 'ArrowUp' || direction === 'ArrowDown') ? 'center' : 'nearest';
+        best.el.scrollIntoView({ behavior: 'smooth', block: scrollBlock, inline: 'center' });
       }
     }
 
