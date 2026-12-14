@@ -5,6 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MORANFLIX • 40th Birthday Special</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#e50914" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -2075,6 +2077,27 @@
         font-size: 1.3rem;
       }
     }
+
+    /* =========================================
+       GOOGLE TV / D-PAD REMOTE FOCUS STYLING
+       ========================================= */
+    .tv-focusable:focus {
+      outline: 3.5px solid #ffffff !important;
+      outline-offset: 4px;
+      box-shadow: 0 0 26px rgba(229, 9, 20, 0.9) !important;
+      transform: scale(1.06);
+      z-index: 30;
+    }
+
+    .profile-card.tv-focusable:focus .profile-avatar-ring {
+      transform: scale(1.1);
+      box-shadow: 0 0 32px rgba(212, 175, 55, 0.95);
+    }
+
+    .clip-card.tv-focusable:focus .play-icon-badge {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
   </style>
 </head>
 
@@ -4090,7 +4113,178 @@
         startIntro();
       }
     });
+    /* =========================================
+           GOOGLE TV D-PAD SPATIAL NAVIGATION ENGINE
+           ========================================= */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => { });
+      });
+    }
 
+    function getVisibleFocusables() {
+      // Restrict focus to the topmost open modal or screen
+      const modalPriority = [
+        'pin-modal',
+        'restricted-modal',
+        'photo-player-modal',
+        'player-modal',
+        'series-modal'
+      ];
+
+      let scopeRoot = document;
+      const introScreen = document.getElementById('intro-screen');
+      const profileGate = document.getElementById('profile-gate');
+
+      if (introScreen && !introScreen.classList.contains('fade-out')) {
+        scopeRoot = introScreen;
+      } else {
+        let foundModal = false;
+        for (const id of modalPriority) {
+          const el = document.getElementById(id);
+          if (el && el.classList.contains('open')) {
+            scopeRoot = el;
+            foundModal = true;
+            break;
+          }
+        }
+        if (!foundModal && profileGate && !profileGate.classList.contains('hidden')) {
+          scopeRoot = profileGate;
+        }
+      }
+
+      const candidates = scopeRoot.querySelectorAll(
+        'button, input, .profile-card, .clip-card, .episode-row, .player-poster-overlay'
+      );
+
+      const visible = [];
+      candidates.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const style = window.getComputedStyle(el);
+        if (
+          rect.width > 0 &&
+          rect.height > 0 &&
+          style.display !== 'none' &&
+          style.visibility !== 'hidden'
+        ) {
+          el.setAttribute('tabindex', '0');
+          el.classList.add('tv-focusable');
+          visible.push({ el, rect });
+        }
+      });
+      return visible;
+    }
+
+    function moveTvFocus(direction) {
+      const items = getVisibleFocusables();
+      if (!items.length) return;
+
+      const active = document.activeElement;
+      const current = items.find((i) => i.el === active);
+
+      if (!current) {
+        items[0].el.focus({ preventScroll: true });
+        items[0].el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        return;
+      }
+
+      const cRect = current.rect;
+      const cx = cRect.left + cRect.width / 2;
+      const cy = cRect.top + cRect.height / 2;
+
+      let best = null;
+      let bestScore = Infinity;
+
+      for (const item of items) {
+        if (item.el === current.el) continue;
+        const r = item.rect;
+        const ix = r.left + r.width / 2;
+        const iy = r.top + r.height / 2;
+        const dx = ix - cx;
+        const dy = iy - cy;
+
+        let valid = false;
+        let primaryDist = 0;
+        let secondaryDist = 0;
+
+        if (direction === 'ArrowRight' && dx > 12) {
+          valid = true;
+          primaryDist = dx;
+          secondaryDist = Math.abs(dy) * 2.6;
+        } else if (direction === 'ArrowLeft' && dx < -12) {
+          valid = true;
+          primaryDist = -dx;
+          secondaryDist = Math.abs(dy) * 2.6;
+        } else if (direction === 'ArrowDown' && dy > 12) {
+          valid = true;
+          primaryDist = dy;
+          secondaryDist = Math.abs(dx) * 1.4;
+        } else if (direction === 'ArrowUp' && dy < -12) {
+          valid = true;
+          primaryDist = -dy;
+          secondaryDist = Math.abs(dx) * 1.4;
+        }
+
+        if (valid) {
+          const score = primaryDist + secondaryDist;
+          if (score < bestScore) {
+            bestScore = score;
+            best = item;
+          }
+        }
+      }
+
+      if (best) {
+        best.el.focus({ preventScroll: true });
+        best.el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      // Skip spatial navigation inside text inputs or photo slideshow left/right scrubbing
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      const photoOpen = document.getElementById('photo-player-modal').classList.contains('open');
+
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        if (tag === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+        if (photoOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+        e.preventDefault();
+        moveTvFocus(e.key);
+      } else if (e.key === 'Enter' || e.key === 'NumpadEnter') {
+        const active = document.activeElement;
+        if (active && active.classList.contains('tv-focusable') && active.tagName !== 'BUTTON' && active.tagName !== 'INPUT') {
+          e.preventDefault();
+          active.click();
+        }
+      } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
+        if (tag === 'INPUT') return;
+        // Map Android TV Back button to close active modals
+        if (document.getElementById('pin-modal').classList.contains('open')) {
+          e.preventDefault();
+          closePinModal();
+        } else if (document.getElementById('restricted-modal').classList.contains('open')) {
+          e.preventDefault();
+          closeRestrictedModal();
+        } else if (document.getElementById('photo-player-modal').classList.contains('open')) {
+          e.preventDefault();
+          closePhotoPlayer();
+        } else if (document.getElementById('player-modal').classList.contains('open')) {
+          e.preventDefault();
+          closePlayerModal();
+        } else if (document.getElementById('series-modal').classList.contains('open')) {
+          e.preventDefault();
+          closeSeriesModal();
+        }
+      }
+    });
+
+    // Auto-focus first available element periodically when modals open
+    setInterval(() => {
+      const items = getVisibleFocusables();
+      if (items.length > 0 && (!document.activeElement || !items.some(i => i.el === document.activeElement))) {
+        items[0].el.focus({ preventScroll: true });
+      }
+    }, 600);
     init();
   </script>
 </body>
