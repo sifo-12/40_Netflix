@@ -3366,7 +3366,7 @@
 
       const topRightHtml = isLocked
         ? `<div class="locked-pill">🔒 Moran Only</div>`
-        : `<button class="fav-btn ${liked ? 'active' : ''}" onclick="toggleFavoriteByCatalogIndex(${item.originalIndex}, event)" title="${liked ? 'Remove from Favorites' : 'Add to Favorites'}">${liked ? '♥' : '♡'}</button>`;
+        : (liked ? `<div class="fav-btn active" style="pointer-events:none;">♥</div>` : '');
 
       const subText = isLocked
         ? 'Locked • Moran Only'
@@ -4164,6 +4164,7 @@
 
       const visible = [];
       candidates.forEach((el) => {
+        if (el.classList.contains('fav-btn') || el.classList.contains('scroll-arrow')) return;
         const rect = el.getBoundingClientRect();
         const style = window.getComputedStyle(el);
         if (
