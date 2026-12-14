@@ -1135,6 +1135,7 @@
 
     /* Clip / Series Card */
     .clip-card {
+      scroll-margin-top: 100px;
       flex: 0 0 280px;
       aspect-ratio: 16 / 9;
       background: linear-gradient(135deg, #262626 0%, #161616 100%);
@@ -4250,8 +4251,12 @@
 
       if (best) {
         best.el.focus({ preventScroll: true });
-        const scrollBlock = (direction === 'ArrowUp' || direction === 'ArrowDown') ? 'center' : 'nearest';
-        best.el.scrollIntoView({ behavior: 'smooth', block: scrollBlock, inline: 'center' });
+        if (direction === 'ArrowUp' && (best.el.closest('.hero') || best.el.closest('.row:first-child'))) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          const scrollBlock = (direction === 'ArrowUp' || direction === 'ArrowDown') ? 'center' : 'nearest';
+          best.el.scrollIntoView({ behavior: 'smooth', block: scrollBlock, inline: 'center' });
+        }
       }
     }
 
