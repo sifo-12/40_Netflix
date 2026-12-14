@@ -4353,6 +4353,20 @@
       }
     });
 
+    // universal_enter_installed
+
+    document.addEventListener('keydown', (e) => {
+      const intro = document.getElementById('intro-screen');
+      const startBtn = document.getElementById('start-experience-btn');
+      if (intro && !intro.classList.contains('fade-out') && startBtn && startBtn.style.display !== 'none') {
+        if (['Enter', 'NumpadEnter', ' ', 'Select', 'Accept'].includes(e.key) || e.keyCode === 13 || e.keyCode === 23) {
+          e.preventDefault();
+          e.stopPropagation();
+          startIntro();
+        }
+      }
+    }, true);
+
     init();
   </script>
 </body>
