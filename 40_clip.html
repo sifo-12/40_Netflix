@@ -4230,14 +4230,14 @@
           valid = true;
           primaryDist = -dx;
           secondaryDist = Math.abs(dy) * 2.6;
-        } else if (direction === 'ArrowDown' && dy > 12) {
+        } else if (direction === 'ArrowDown' && dy > 20) {
           valid = true;
-          primaryDist = dy;
-          secondaryDist = Math.abs(dx) * 1.4;
-        } else if (direction === 'ArrowUp' && dy < -12) {
+          primaryDist = dy * 2.5;
+          secondaryDist = Math.abs(dx) * 0.6;
+        } else if (direction === 'ArrowUp' && dy < -20) {
           valid = true;
-          primaryDist = -dy;
-          secondaryDist = Math.abs(dx) * 1.4;
+          primaryDist = (-dy) * 2.5;
+          secondaryDist = Math.abs(dx) * 0.6;
         }
 
         if (valid) {
@@ -4251,11 +4251,10 @@
 
       if (best) {
         best.el.focus({ preventScroll: true });
-        if (direction === 'ArrowUp' && (best.el.closest('.hero') || best.el.closest('.row:first-child'))) {
+        if (direction === 'ArrowUp' && best.el.closest('.hero')) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
-          const scrollBlock = (direction === 'ArrowUp' || direction === 'ArrowDown') ? 'center' : 'nearest';
-          best.el.scrollIntoView({ behavior: 'smooth', block: scrollBlock, inline: 'center' });
+          best.el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
       }
     }
