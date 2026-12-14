@@ -1,0 +1,25 @@
+{
+  "name": "MORANFLIX",
+  "short_name": "MORANFLIX",
+  "description": "40th Birthday Special Streaming Edition",
+  "start_url": "./40_clip.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#141414",
+  "theme_color": "#e50914",
+  "icons": [
+    {
+      "src": "moran.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "moran.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
