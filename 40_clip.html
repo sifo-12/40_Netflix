@@ -4338,6 +4338,13 @@
         }
       } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
         if (tag === 'INPUT') return;
+        // If focus is inside the video iframe, Back first returns focus to top bar controls
+        if (document.activeElement && document.activeElement.id === 'video-frame') {
+          e.preventDefault();
+          const fsBtn = document.getElementById('player-fullscreen-btn') || document.querySelector('#player-modal .btn-close');
+          if (fsBtn) fsBtn.focus({ preventScroll: true });
+          return;
+        }
         // Map Android TV Back button to close active modals
         if (document.getElementById('pin-modal').classList.contains('open')) {
           e.preventDefault();
