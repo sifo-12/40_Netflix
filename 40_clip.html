@@ -2395,6 +2395,7 @@
         <button class="btn-modal" id="player-fav-btn" onclick="toggleActiveClipFavorite()">♡ Favorite</button>
         <button class="btn-modal" onclick="toggleFullscreen()">⛶ Fullscreen</button>
         <button class="btn-modal" id="next-clip-btn" onclick="playNextInQueue()">Next Clip ⏭</button>
+        <button class="btn-modal" id="player-fullscreen-btn" onclick="togglePlayerFullscreen()">⛶ Fullscreen</button>
         <button class="btn-modal btn-close" onclick="closePlayerModal()">✕ Close</button>
       </div>
     </div>
@@ -4063,6 +4064,20 @@
       startVideoPlayback();
     }
 
+    function togglePlayerFullscreen() {
+      const container = document.getElementById('iframe-container');
+      const vf = document.getElementById('video-frame');
+      const target = container || vf;
+      if (!document.fullscreenElement) {
+        if (target.requestFullscreen) target.requestFullscreen();
+        else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+      setTimeout(() => { if (vf) vf.focus(); }, 200);
+    }
+
     function startVideoPlayback() {
       const clip = activePlaylist[activeQueueIndex];
       if (clip) {
@@ -4070,6 +4085,7 @@
       }
       document.getElementById('player-poster-overlay').classList.remove('visible');
       const vf = document.getElementById('video-frame');
+      vf.setAttribute('tabindex', '0');
       vf.src = pendingEmbedUrl;
       setTimeout(() => {
         const closeBtn = document.querySelector('#player-modal .btn-close');
@@ -4199,7 +4215,7 @@
       }
 
       const candidates = scopeRoot.querySelectorAll(
-        'button, input, .profile-card, .clip-card, .episode-row, .player-poster-overlay'
+        'button, input, .profile-card, .clip-card, .episode-row, .player-poster-overlay, iframe#video-frame'
       );
 
       const visible = [];
@@ -4312,7 +4328,11 @@
         moveTvFocus(e.key);
       } else if (e.key === 'Enter' || e.key === 'NumpadEnter') {
         const active = document.activeElement;
-        if (active && active.classList.contains('tv-focusable') && active.tagName !== 'BUTTON' && active.tagName !== 'INPUT') {
+        if (active && active.id === 'video-frame') {
+          e.preventDefault();
+          active.focus();
+          try { active.contentWindow.focus(); } catch (err) {}
+        } else if (active && active.classList.contains('tv-focusable') && active.tagName !== 'BUTTON' && active.tagName !== 'INPUT') {
           e.preventDefault();
           active.click();
         }
