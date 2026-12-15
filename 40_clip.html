@@ -4076,7 +4076,12 @@
       }
     }
 
-    function startIframeFallback() {
+    function startVideoPlayback() {
+      const clip = activePlaylist[activeQueueIndex];
+      if (clip) {
+        markClipWatched(clip);
+      }
+      document.getElementById('player-poster-overlay').classList.remove('visible');
       const vf = document.getElementById('video-frame');
       vf.style.display = 'block';
       vf.src = pendingEmbedUrl;
@@ -4084,24 +4089,6 @@
         const closeBtn = document.querySelector('#player-modal .btn-close');
         if (closeBtn) closeBtn.focus({ preventScroll: true });
       }, 150);
-    }
-
-    function startVideoPlayback() {
-      const clip = activePlaylist[activeQueueIndex];
-      if (clip) {
-        markClipWatched(clip);
-      }
-      document.getElementById('player-poster-overlay').classList.remove('visible');
-
-      if (window.AndroidPlayer && typeof window.AndroidPlayer.playVideo === 'function' && clip && clip.videoFileId) {
-        const directUrl = `https://drive.usercontent.google.com/download?id=${clip.videoFileId}&export=download&confirm=t`;
-        const titleText = document.getElementById('modal-title') ? document.getElementById('modal-title').textContent : (clip.title || '');
-        const subText = document.getElementById('modal-subtitle') ? document.getElementById('modal-subtitle').textContent : (clip.subtitle || '');
-        window.AndroidPlayer.playVideo(directUrl, titleText, subText);
-        return;
-      }
-
-      startIframeFallback();
     }
 
     function closePlayerModal() {
