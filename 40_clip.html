@@ -2112,9 +2112,24 @@
       color: #ffffff !important;
     }
 
+    .profile-card:focus,
+    .profile-card.tv-focusable:focus {
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
+    .profile-card:focus .profile-avatar-ring,
     .profile-card.tv-focusable:focus .profile-avatar-ring {
-      transform: scale(1.1);
-      box-shadow: 0 0 32px rgba(212, 175, 55, 0.95);
+      transform: scale(1.12);
+      box-shadow: 0 0 35px rgba(212, 175, 55, 0.95), 0 0 18px rgba(229, 9, 20, 0.75) !important;
+      border-color: #ffffff !important;
+    }
+
+    .profile-card:focus .profile-name,
+    .profile-card.tv-focusable:focus .profile-name {
+      color: #ffffff !important;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
     }
 
     .clip-card.tv-focusable:focus .play-icon-badge {
