@@ -4055,31 +4055,12 @@
       updatePlayerWatchedButton();
 
       pendingEmbedUrl = clip.videoFileId
-        ? `https://drive.google.com/file/d/${clip.videoFileId}/preview`
+        ? `https://drive.google.com/file/d/${clip.videoFileId}/preview?autoplay=1`
         : DRIVE_ROOT_FOLDER;
 
-      const posterOverlay = document.getElementById('player-poster-overlay');
-      const posterImg = document.getElementById('player-poster-img');
       const videoFrame = document.getElementById('video-frame');
-
       videoFrame.src = '';
-
-      if (clip.thumbFileId) {
-        posterImg.dataset.fb = '';
-        posterImg.src = getDriveThumbUrl(clip.thumbFileId, 1280);
-        posterImg.alt = clip.title;
-        posterImg.onerror = () => {
-          if (!posterImg.dataset.fb) {
-            posterImg.dataset.fb = '1';
-            posterImg.src = `https://lh3.googleusercontent.com/d/${clip.thumbFileId}=w1280`;
-          } else {
-            startVideoPlayback();
-          }
-        };
-        posterOverlay.classList.add('visible');
-      } else {
-        startVideoPlayback();
-      }
+      startVideoPlayback();
     }
 
     function startVideoPlayback() {
@@ -4088,7 +4069,12 @@
         markClipWatched(clip);
       }
       document.getElementById('player-poster-overlay').classList.remove('visible');
-      document.getElementById('video-frame').src = pendingEmbedUrl;
+      const vf = document.getElementById('video-frame');
+      vf.src = pendingEmbedUrl;
+      setTimeout(() => {
+        const closeBtn = document.querySelector('#player-modal .btn-close');
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
+      }, 150);
     }
 
     function closePlayerModal() {
