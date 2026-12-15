@@ -2478,18 +2478,12 @@
         <img id="player-poster-img" src="" alt="" />
         <div class="player-poster-play-btn">▶</div>
       </div>
-      <video id="native-video-player" playsinline preload="auto"></video>
-      <div id="netflix-hud">
-        <div class="hud-progress-row">
-          <button id="hud-seek-btn" aria-label="Timeline"></button>
-          <span class="hud-time-label" id="hud-time-text">00:00 / 00:00</span>
-        </div>
-        <div class="hud-controls-row">
-          <button class="hud-btn" id="hud-play-btn" onclick="toggleNativePlay()">⏸ Pause</button>
-          <button class="hud-btn" id="hud-rew-btn" onclick="seekNativeBy(-10)">⏪ -10s</button>
-          <button class="hud-btn" id="hud-fwd-btn" onclick="seekNativeBy(10)">⏩ +10s</button>
-          <button class="hud-btn" id="hud-speed-btn" onclick="cycleNativeSpeed()">1x Speed</button>
+      <div id="netflix-hud" class="visible">
+        <div class="hud-controls-row" style="justify-content: center;">
           <button class="hud-btn" id="hud-fs-btn" onclick="togglePlayerFullscreen()">⛶ Fullscreen</button>
+          <button class="hud-btn" id="hud-prev-btn" onclick="playRelativeClip(-1)">⏮ Prev</button>
+          <button class="hud-btn" id="hud-next-btn" onclick="playRelativeClip(1)">⏭ Next</button>
+          <button class="hud-btn" id="hud-drive-focus-btn" onclick="focusDriveIframe()">🎛️ Drive Controls</button>
           <button class="hud-btn" id="hud-close-btn" onclick="closePlayerModal()">✕ Close</button>
         </div>
       </div>
@@ -4154,68 +4148,43 @@
     }
 
     let hudHideTimer = null;
-    const SPEEDS = [1, 1.25, 1.5, 2];
-    let currentSpeedIdx = 0;
 
-    function formatHudTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "00:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-    }
-
-    function showNetflixHud(focusPlay = false) {
+    function showNetflixHud(focusDefault = false) {
       const hud = document.getElementById('netflix-hud');
-      if (!hud || !hud.classList.contains('visible')) return;
+      if (!hud) return;
+      hud.classList.add('visible');
       hud.classList.remove('faded');
-      if (focusPlay) {
-        const playBtn = document.getElementById('hud-play-btn');
-        if (playBtn) playBtn.focus({ preventScroll: true });
+      if (focusDefault) {
+        const fsBtn = document.getElementById('hud-fs-btn');
+        if (fsBtn) fsBtn.focus({ preventScroll: true });
       }
       clearTimeout(hudHideTimer);
       hudHideTimer = setTimeout(() => {
-        const nv = document.getElementById('native-video-player');
-        if (nv && !nv.paused) {
+        if (document.activeElement && document.activeElement.id === 'video-frame') {
           hud.classList.add('faded');
         }
-      }, 3500);
+      }, 4000);
     }
 
-    function toggleNativePlay() {
-      const nv = document.getElementById('native-video-player');
-      const btn = document.getElementById('hud-play-btn');
-      if (!nv) return;
-      if (nv.paused) {
-        nv.play();
-        if (btn) btn.textContent = '⏸ Pause';
-      } else {
-        nv.pause();
-        if (btn) btn.textContent = '▶ Play';
-      }
-      showNetflixHud(false);
+    function playRelativeClip(step) {
+      if (!activePlaylist || !activePlaylist.length) return;
+      const nextIdx = (activeQueueIndex + step + activePlaylist.length) % activePlaylist.length;
+      openPlayerModal(activePlaylist, nextIdx);
     }
 
-    function seekNativeBy(delta) {
-      const nv = document.getElementById('native-video-player');
-      if (!nv || !isFinite(nv.duration)) return;
-      nv.currentTime = Math.max(0, Math.min(nv.duration, nv.currentTime + delta));
-      showNetflixHud(false);
-    }
-
-    function cycleNativeSpeed() {
-      const nv = document.getElementById('native-video-player');
-      const btn = document.getElementById('hud-speed-btn');
-      if (!nv) return;
-      currentSpeedIdx = (currentSpeedIdx + 1) % SPEEDS.length;
-      const rate = SPEEDS[currentSpeedIdx];
-      nv.playbackRate = rate;
-      if (btn) btn.textContent = rate + 'x Speed';
-      showNetflixHud(false);
+    function focusDriveIframe() {
+      const vf = document.getElementById('video-frame');
+      if (!vf) return;
+      vf.setAttribute('tabindex', '0');
+      vf.focus();
+      try { vf.contentWindow.focus(); } catch (e) {}
+      const hud = document.getElementById('netflix-hud');
+      if (hud) hud.classList.add('faded');
     }
 
     function togglePlayerFullscreen() {
       const container = document.getElementById('iframe-container');
-      const target = container || document.getElementById('player-modal');
+      const target = container || document.getElementById('video-frame');
       if (!document.fullscreenElement) {
         if (target.requestFullscreen) target.requestFullscreen();
         else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
@@ -4226,87 +4195,25 @@
       showNetflixHud(false);
     }
 
-    function fallbackToDriveIframe() {
-      const nv = document.getElementById('native-video-player');
-      const hud = document.getElementById('netflix-hud');
-      const vf = document.getElementById('video-frame');
-      if (nv) {
-        nv.pause();
-        nv.removeAttribute('src');
-        nv.style.display = 'none';
-      }
-      if (hud) hud.classList.remove('visible');
-      if (vf) {
-        vf.style.display = 'block';
-        vf.src = pendingEmbedUrl;
-      }
-      const closeBtn = document.querySelector('#player-modal .btn-close');
-      if (closeBtn) closeBtn.focus({ preventScroll: true });
-    }
-
     function startVideoPlayback() {
       const clip = activePlaylist[activeQueueIndex];
       if (clip) {
         markClipWatched(clip);
       }
       document.getElementById('player-poster-overlay').classList.remove('visible');
-
-      const nv = document.getElementById('native-video-player');
-      const hud = document.getElementById('netflix-hud');
       const vf = document.getElementById('video-frame');
-
-      if (clip && clip.videoFileId && nv && hud) {
-        vf.style.display = 'none';
-        vf.src = '';
-        nv.style.display = 'block';
-        hud.classList.add('visible');
-        hud.classList.remove('faded');
-
-        currentSpeedIdx = 0;
-        nv.playbackRate = 1;
-        document.getElementById('hud-speed-btn').textContent = '1x Speed';
-        document.getElementById('hud-play-btn').textContent = '⏸ Pause';
-
-        nv.onerror = () => fallbackToDriveIframe();
-        nv.ontimeupdate = () => {
-          const fill = document.getElementById('hud-seek-fill');
-          const lbl = document.getElementById('hud-time-text');
-          if (isFinite(nv.duration) && nv.duration > 0) {
-            if (fill) fill.style.width = ((nv.currentTime / nv.duration) * 100) + '%';
-            if (lbl) lbl.textContent = formatHudTime(nv.currentTime) + ' / ' + formatHudTime(nv.duration);
-          }
-        };
-
-        const seekBtn = document.getElementById('hud-seek-btn');
-        if (seekBtn && !seekBtn.querySelector('#hud-seek-fill')) {
-          seekBtn.innerHTML = '<div id="hud-seek-fill"></div>';
-        }
-
-        nv.src = `https://drive.google.com/uc?export=download&id=${clip.videoFileId}`;
-        nv.play().catch(() => {});
-
-        setTimeout(() => showNetflixHud(true), 120);
-      } else {
-        fallbackToDriveIframe();
-      }
+      vf.style.display = 'block';
+      vf.src = pendingEmbedUrl;
+      setTimeout(() => showNetflixHud(true), 150);
     }
 
     function closePlayerModal() {
       clearTimeout(hudHideTimer);
-      const nv = document.getElementById('native-video-player');
       const hud = document.getElementById('netflix-hud');
-      if (nv) {
-        nv.pause();
-        nv.removeAttribute('src');
-        nv.load();
-        nv.style.display = 'none';
-      }
       if (hud) hud.classList.remove('visible', 'faded');
       document.getElementById('player-modal').classList.remove('open');
       document.getElementById('player-poster-overlay').classList.remove('visible');
-      const vf = document.getElementById('video-frame');
-      vf.src = '';
-      vf.style.display = 'block';
+      document.getElementById('video-frame').src = '';
       pendingEmbedUrl = '';
 
       if (document.getElementById('series-modal').classList.contains('open') &&
@@ -4534,37 +4441,62 @@
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         if (tag === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
         if (photoOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
-        const hud = document.getElementById('netflix-hud');
-        if (hud && hud.classList.contains('visible')) {
-          if (hud.classList.contains('faded')) {
-            e.preventDefault();
-            showNetflixHud(true);
-            return;
-          }
+        const playerModal = document.getElementById('player-modal');
+        if (playerModal && playerModal.classList.contains('open')) {
+          e.preventDefault();
           showNetflixHud(false);
-          if (document.activeElement && document.activeElement.id === 'hud-seek-btn' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-            e.preventDefault();
-            seekNativeBy(e.key === 'ArrowRight' ? 15 : -15);
-            return;
+          const hudBtns = Array.from(document.querySelectorAll('#netflix-hud .hud-btn'));
+          const topBtns = Array.from(document.querySelectorAll('#player-modal .modal-header button, #player-modal .player-header button, #player-modal > div:first-child button'));
+          const active = document.activeElement;
+          const hudIdx = hudBtns.indexOf(active);
+          const topIdx = topBtns.indexOf(active);
+
+          if (e.key === 'ArrowDown') {
+            if (hudIdx === -1 && hudBtns.length) {
+              hudBtns[0].focus({ preventScroll: true });
+              return;
+            }
+          } else if (e.key === 'ArrowUp') {
+            if (hudIdx !== -1 && topBtns.length) {
+              topBtns[0].focus({ preventScroll: true });
+              return;
+            }
+          } else if (e.key === 'ArrowRight') {
+            if (hudIdx !== -1) {
+              hudBtns[(hudIdx + 1) % hudBtns.length].focus({ preventScroll: true });
+              return;
+            }
+            if (topIdx !== -1) {
+              topBtns[(topIdx + 1) % topBtns.length].focus({ preventScroll: true });
+              return;
+            }
+          } else if (e.key === 'ArrowLeft') {
+            if (hudIdx !== -1) {
+              hudBtns[(hudIdx - 1 + hudBtns.length) % hudBtns.length].focus({ preventScroll: true });
+              return;
+            }
+            if (topIdx !== -1) {
+              topBtns[(topIdx - 1 + topBtns.length) % topBtns.length].focus({ preventScroll: true });
+              return;
+            }
           }
+          if (hudBtns.length) hudBtns[0].focus({ preventScroll: true });
+          return;
         }
         e.preventDefault();
         moveTvFocus(e.key);
       } else if (e.key === 'Enter' || e.key === 'NumpadEnter') {
         const active = document.activeElement;
-        const hud = document.getElementById('netflix-hud');
-        if (hud && hud.classList.contains('visible') && hud.classList.contains('faded')) {
-          e.preventDefault();
-          toggleNativePlay();
-          showNetflixHud(true);
-          return;
-        }
-        if (hud && hud.classList.contains('visible')) showNetflixHud(false);
         if (active && active.classList.contains('tv-focusable') && active.tagName !== 'BUTTON' && active.tagName !== 'INPUT') {
           e.preventDefault();
           active.click();
         }
       } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
+        if (document.activeElement && document.activeElement.id === 'video-frame') {
+          e.preventDefault();
+          showNetflixHud(true);
+          return;
+        }      } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
         if (tag === 'INPUT') return;
         // Map Android TV Back button to close active modals
         if (document.getElementById('pin-modal').classList.contains('open')) {
