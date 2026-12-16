@@ -2514,6 +2514,73 @@
     body.is-android-tv .tv-player-ctrl {
       display: inline-flex;
     }
+
+    /* Single-row responsive player top bar */
+    #player-modal .modal-header {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.45rem !important;
+      padding: 0.7rem 1.2rem 1.3rem !important;
+    }
+
+    #player-modal .modal-info {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    #player-modal .modal-info h2 {
+      font-size: clamp(1rem, 1.5vw, 1.3rem) !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    #player-modal .modal-info p {
+      font-size: clamp(0.75rem, 1vw, 0.88rem) !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    #player-modal .modal-controls {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: clamp(0.25rem, 0.55vw, 0.48rem) !important;
+      width: 100% !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    #player-modal .modal-controls::-webkit-scrollbar {
+      display: none;
+    }
+
+    #player-modal .modal-controls .btn-modal {
+      flex: 0 1 auto !important;
+      min-width: 0 !important;
+      white-space: nowrap !important;
+      font-size: clamp(0.66rem, 0.92vw, 0.82rem) !important;
+      padding: clamp(0.32rem, 0.5vw, 0.44rem) clamp(0.42rem, 0.8vw, 0.72rem) !important;
+      gap: 0.28rem !important;
+      border-radius: 5px !important;
+    }
+
+    @media (max-width: 640px) {
+      #player-modal .modal-header {
+        padding: 0.55rem 0.65rem 1rem !important;
+      }
+      #player-modal .modal-controls .btn-modal {
+        font-size: 0.64rem !important;
+        padding: 0.3rem 0.42rem !important;
+      }
+    }
   </style>
 </head>
 
@@ -4534,14 +4601,14 @@
     }
 
     function sendTvPlayerTransport(action) {
-      const vf = document.getElementById('video-frame');
-      if (vf) {
-        vf.focus({ preventScroll: true });
-      }
+      const activeBtn = document.activeElement;
       if (window.MoranflixAndroid && typeof window.MoranflixAndroid.sendPlayerKey === 'function') {
         window.MoranflixAndroid.sendPlayerKey(action);
       }
       showNetflixHud(false);
+      if (activeBtn && activeBtn.classList && activeBtn.classList.contains('btn-modal')) {
+        setTimeout(() => activeBtn.focus({ preventScroll: true }), 180);
+      }
     }
 
     function restartActiveClip() {
