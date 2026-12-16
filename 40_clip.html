@@ -31,9 +31,9 @@
     #trip-leaflet-map .leaflet-tile-pane {
       filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
     }
-  
 
-    
+
+
     /* Mobile Responsive Navbar & Categories */
     @media (max-width: 768px) {
       .default-avatar-box {
@@ -45,43 +45,52 @@
         justify-content: center !important;
         overflow: hidden !important;
       }
+
       .default-avatar-box svg {
         width: 58% !important;
         height: 58% !important;
         max-width: 100% !important;
         max-height: 100% !important;
       }
+
       #navbar {
         flex-wrap: wrap !important;
         padding: 10px 14px !important;
         gap: 10px !important;
         height: auto !important;
       }
+
       .nav-left {
         display: contents !important;
       }
+
       .logo {
         order: 1;
         font-size: 1.45rem !important;
         flex-shrink: 0;
       }
+
       .nav-right {
         display: contents !important;
       }
+
       .switch-profile-btn {
         order: 2;
         margin-left: auto;
         padding: 6px 10px !important;
       }
+
       .search-box {
         order: 3;
         width: 100% !important;
         max-width: 100% !important;
         flex: 1 1 100% !important;
       }
+
       .search-input {
         width: 100% !important;
       }
+
       .nav-tags {
         order: 4;
         display: flex !important;
@@ -93,45 +102,55 @@
         gap: 8px !important;
         padding: 2px 0 4px !important;
       }
+
       .nav-tags::-webkit-scrollbar {
         display: none;
       }
+
       .nav-tags button,
       .nav-tag-btn {
         flex: 0 0 auto !important;
         white-space: nowrap !important;
       }
-      .hero, .hero-spotlight {
+
+      .hero,
+      .hero-spotlight {
         height: auto !important;
         min-height: 0 !important;
         padding-top: 155px !important;
         padding-bottom: 46px !important;
         align-items: flex-end !important;
       }
+
       .hero-content {
         margin-top: 1rem !important;
         width: 100% !important;
         max-width: 100% !important;
       }
+
       .hero-title {
         font-size: 1.95rem !important;
         margin-bottom: 0.45rem !important;
       }
+
       .hero-meta {
         font-size: 0.88rem !important;
         margin-bottom: 0.55rem !important;
       }
+
       .hero-desc {
         font-size: 0.92rem !important;
         margin-bottom: 1.05rem !important;
         line-height: 1.4 !important;
       }
+
       .hero-buttons {
         display: flex !important;
         flex-wrap: nowrap !important;
         gap: 6px !important;
         width: 100% !important;
       }
+
       .hero-buttons button {
         flex: 1 1 auto !important;
         padding: 9px 10px !important;
@@ -139,11 +158,15 @@
         white-space: nowrap !important;
         justify-content: center !important;
       }
+
       .hero-indicators {
         bottom: 14px !important;
         right: 4% !important;
       }
-      main, .rows-container, .catalog-container {
+
+      main,
+      .rows-container,
+      .catalog-container {
         margin-top: 0 !important;
         padding-top: 6px !important;
       }
@@ -1191,7 +1214,7 @@
       display: flex;
       gap: 0.8rem;
       overflow-x: auto;
-      
+
       scroll-behavior: smooth;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
@@ -2279,6 +2302,7 @@
       background: rgba(229, 9, 20, 0.14) !important;
       color: #fff !important;
     }
+
     .exit-app-btn:hover,
     .exit-app-btn.tv-focusable:focus {
       background: #e50914 !important;
@@ -2286,6 +2310,7 @@
       box-shadow: 0 0 18px rgba(229, 9, 20, 0.95) !important;
       color: #fff !important;
     }
+
     .gate-exit-wrap {
       margin-top: 1.6rem;
       display: flex;
@@ -2293,6 +2318,7 @@
       position: relative;
       z-index: 5;
     }
+
     #exit-modal {
       position: fixed;
       inset: 0;
@@ -2304,9 +2330,11 @@
       z-index: 12000;
       padding: 1.5rem;
     }
+
     #exit-modal.open {
       display: flex;
     }
+
     .exit-dialog-box {
       background: linear-gradient(145deg, #1b1b1b, #111);
       border: 1px solid rgba(229, 9, 20, 0.5);
@@ -2317,23 +2345,27 @@
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
+
     .exit-dialog-box h3 {
       margin: 0 0 0.6rem;
       font-size: 1.45rem;
       color: #fff;
       letter-spacing: 0.5px;
     }
+
     .exit-dialog-box p {
       margin: 0 0 1.6rem;
       color: #bbb;
       font-size: 0.98rem;
       line-height: 1.45;
     }
+
     .exit-dialog-actions {
       display: flex;
       gap: 0.9rem;
       justify-content: center;
     }
+
     .exit-dialog-actions button {
       flex: 1;
       padding: 0.75rem 1.2rem;
@@ -2344,10 +2376,12 @@
       border: 1px solid transparent;
       transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
     }
+
     #exit-confirm-btn {
       background: #e50914;
       color: #fff;
     }
+
     #exit-confirm-btn:hover,
     #exit-confirm-btn.tv-focusable:focus {
       background: #ff1a25;
@@ -2355,11 +2389,13 @@
       box-shadow: 0 0 18px rgba(229, 9, 20, 0.95);
       outline: none;
     }
+
     #exit-cancel-btn {
       background: rgba(255, 255, 255, 0.12);
       color: #fff;
       border-color: rgba(255, 255, 255, 0.25);
     }
+
     #exit-cancel-btn:hover,
     #exit-cancel-btn.tv-focusable:focus {
       background: rgba(255, 255, 255, 0.24);
@@ -2367,6 +2403,7 @@
       box-shadow: 0 0 16px rgba(255, 255, 255, 0.65);
       outline: none;
     }
+
     @media (max-width: 768px) {
       .exit-app-btn {
         padding: 0.35rem 0.6rem !important;
@@ -2506,7 +2543,8 @@
       </div>
     </div>
     <div class="gate-exit-wrap">
-      <button class="switch-profile-btn exit-app-btn" id="gate-exit-btn" onclick="openExitModal()" title="Exit MORANFLIX">⏻ Exit App</button>
+      <button class="switch-profile-btn exit-app-btn" id="gate-exit-btn" onclick="openExitModal()"
+        title="Exit MORANFLIX">⏻ Exit App</button>
     </div>
   </div>
 
@@ -2528,7 +2566,8 @@
         <span class="switch-profile-name" id="nav-profile-name">Guest</span>
         <span class="switch-caret">▾</span>
       </button>
-      <button class="switch-profile-btn exit-app-btn" id="nav-exit-btn" onclick="openExitModal()" title="Exit MORANFLIX">⏻ Exit</button>
+      <button class="switch-profile-btn exit-app-btn" id="nav-exit-btn" onclick="openExitModal()"
+        title="Exit MORANFLIX">⏻ Exit</button>
     </div>
   </header>
 
@@ -2668,7 +2707,7 @@
   <div id="exit-modal" role="dialog" aria-modal="true" aria-labelledby="exit-modal-title">
     <div class="exit-dialog-box">
       <h3 id="exit-modal-title">Exit MORANFLIX?</h3>
-      <p>Are you sure you want to close the app? Next time you open it, it will start from the welcome screen.</p>
+      <p>Are you sure you want to close the app?</p>
       <div class="exit-dialog-actions">
         <button id="exit-confirm-btn" onclick="confirmExitApp()">Yes, Exit</button>
         <button id="exit-cancel-btn" onclick="closeExitModal()">Cancel</button>
@@ -4543,7 +4582,8 @@
           e.preventDefault();
           showNetflixHud(true);
           return;
-        }      } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
+        }
+      } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
         if (tag === 'INPUT') return;
         // Map Android TV Back button to close active modals or prompt Exit
         if (document.getElementById('exit-modal').classList.contains('open')) {
@@ -4598,7 +4638,7 @@
         return;
       }
       // Desktop / Mobile browser fallback
-      try { window.close(); } catch (_) {}
+      try { window.close(); } catch (_) { }
       document.body.innerHTML = '<div style="position:fixed;inset:0;background:#141414;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:2rem;"><h2 style="color:#e50914;margin-bottom:0.6rem;">MORANFLIX Closed</h2><p style="color:#aaa;">You can now close this browser tab.</p></div>';
     }
 
