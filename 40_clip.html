@@ -94,23 +94,23 @@
       .nav-tags {
         order: 4;
         display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        overflow: visible !important;
         width: 100% !important;
-        gap: 8px !important;
         padding: 2px 0 4px !important;
       }
 
-      .nav-tags::-webkit-scrollbar {
-        display: none;
+      .categories-dropdown {
+        width: 100%;
       }
 
-      .nav-tags button,
-      .nav-tag-btn {
-        flex: 0 0 auto !important;
-        white-space: nowrap !important;
+      .categories-dropdown-btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .categories-dropdown-menu {
+        width: 100%;
+        max-height: 55vh;
       }
 
       .hero,
@@ -815,26 +815,100 @@
 
     .nav-tags {
       display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
       align-items: center;
+      position: relative;
     }
 
-    .nav-tag-btn {
-      background: none;
+    .categories-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .categories-dropdown-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(24, 24, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 6px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .categories-dropdown-btn:hover,
+    .categories-dropdown-btn[aria-expanded="true"] {
+      border-color: var(--netflix-red);
+      background: rgba(36, 36, 36, 0.96);
+    }
+
+    .categories-dropdown-caret {
+      font-size: 0.8rem;
+      color: #ccc;
+      transition: transform 0.2s ease;
+    }
+
+    .categories-dropdown-btn[aria-expanded="true"] .categories-dropdown-caret {
+      transform: rotate(180deg);
+      color: #fff;
+    }
+
+    .categories-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 230px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: rgba(18, 18, 18, 0.98);
+      border: 1px solid rgba(229, 9, 20, 0.55);
+      border-radius: 8px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.9);
+      padding: 0.35rem;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 4000;
+    }
+
+    .categories-dropdown-menu.open {
+      display: flex;
+    }
+
+    .categories-option-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
       border: none;
+      border-radius: 5px;
       color: #e5e5e5;
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.9rem;
+      padding: 0.55rem 0.8rem;
       cursor: pointer;
-      transition: color 0.2s, transform 0.2s;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s, color 0.15s;
     }
 
-    .nav-tag-btn:hover,
-    .nav-tag-btn.active {
+    .categories-option-btn:hover,
+    .categories-option-btn.tv-focusable:focus {
+      background: rgba(229, 9, 20, 0.88);
+      color: #fff;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    .categories-option-btn.active {
       color: #fff;
       font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .nav-right {
@@ -2187,9 +2261,7 @@
         bottom: 72px;
       }
 
-      .nav-tags {
-        display: none;
-      }
+
 
       .search-box {
         width: 150px;
@@ -2266,7 +2338,7 @@
       z-index: 30;
     }
 
-    .nav-tag-btn.tv-focusable:focus,
+    .categories-dropdown-btn.tv-focusable:focus,
     .hero-buttons button.tv-focusable:focus,
     .profile-switch-btn.tv-focusable:focus {
       outline: none !important;
@@ -3629,26 +3701,98 @@
       });
     }
 
+    function formatCategoryDisplayName(tag) {
+      if (!tag || tag === 'ALL') return 'ALL';
+      if (tag === 'FAVORITES') return 'Favorites';
+      return tag;
+    }
+
+    function toggleCategoriesDropdown(forceState) {
+      const menu = document.getElementById('categories-dropdown-menu');
+      const btn = document.getElementById('categories-dropdown-btn');
+      if (!menu || !btn) return;
+      const willOpen = typeof forceState === 'boolean' ? forceState : !menu.classList.contains('open');
+      menu.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) {
+        setTimeout(() => {
+          const activeOpt = menu.querySelector('.categories-option-btn.active') || menu.querySelector('.categories-option-btn');
+          if (activeOpt) activeOpt.focus({ preventScroll: true });
+        }, 30);
+      }
+    }
+
+    function closeCategoriesDropdown(restoreFocus) {
+      const menu = document.getElementById('categories-dropdown-menu');
+      const btn = document.getElementById('categories-dropdown-btn');
+      if (menu) menu.classList.remove('open');
+      if (btn) {
+        btn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) btn.focus({ preventScroll: true });
+      }
+    }
+
+    function selectCategoryFromDropdown(selectedTag) {
+      closeCategoriesDropdown(true);
+      filterByTag(selectedTag);
+    }
+
     function buildNavTags() {
       const nav = document.getElementById('nav-tags');
       const tags = getAllUniqueTags();
+      const allOptions = [
+        { tag: 'ALL', label: 'ALL' },
+        { tag: 'FAVORITES', label: '♥ Favorites' },
+        ...tags.map(t => ({ tag: t, label: t }))
+      ];
+
+      const optionsHtml = allOptions.map(opt => {
+        const isActive = currentFilterTag === opt.tag;
+        const activeClass = isActive ? 'active' : '';
+        const checkMark = isActive ? '<span>✓</span>' : '';
+        const safeTag = opt.tag.replace(/'/g, "\\'");
+        return `<button type="button" role="option" class="categories-option-btn ${activeClass}" data-tag="${opt.tag}" onclick="selectCategoryFromDropdown('${safeTag}')"><span>${opt.label}</span>${checkMark}</button>`;
+      }).join('');
+
       nav.innerHTML = `
-        <button class="nav-tag-btn ${currentFilterTag === 'ALL' ? 'active' : ''}" data-tag="ALL" onclick="filterByTag('ALL')">All</button>
-        <button class="nav-tag-btn ${currentFilterTag === 'FAVORITES' ? 'active' : ''}" data-tag="FAVORITES" onclick="filterByTag('FAVORITES')">♥ Favorites</button>
+        <div class="categories-dropdown" id="categories-dropdown">
+          <button type="button" class="categories-dropdown-btn" id="categories-dropdown-btn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleCategoriesDropdown()">
+            <span id="categories-dropdown-label">Categories (${formatCategoryDisplayName(currentFilterTag)})</span>
+            <span class="categories-dropdown-caret">▾</span>
+          </button>
+          <div class="categories-dropdown-menu" id="categories-dropdown-menu" role="listbox">
+            ${optionsHtml}
+          </div>
+        </div>
       `;
-      tags.forEach(tag => {
-        const activeClass = currentFilterTag === tag ? 'active' : '';
-        nav.innerHTML += `<button class="nav-tag-btn ${activeClass}" data-tag="${tag}" onclick="filterByTag('${tag}')">${tag}</button>`;
-      });
     }
 
     function filterByTag(selectedTag) {
       currentFilterTag = selectedTag;
-      document.querySelectorAll('.nav-tag-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tag === selectedTag);
+      const labelEl = document.getElementById('categories-dropdown-label');
+      if (labelEl) {
+        labelEl.textContent = `Categories (${formatCategoryDisplayName(selectedTag)})`;
+      }
+      document.querySelectorAll('.categories-option-btn').forEach(btn => {
+        const isActive = btn.dataset.tag === selectedTag;
+        btn.classList.toggle('active', isActive);
+        const existingCheck = btn.querySelector('span:nth-child(2)');
+        if (isActive && !existingCheck) {
+          btn.insertAdjacentHTML('beforeend', '<span>✓</span>');
+        } else if (!isActive && existingCheck) {
+          existingCheck.remove();
+        }
       });
       renderRows(selectedTag);
     }
+
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('categories-dropdown');
+      const menu = document.getElementById('categories-dropdown-menu');
+      if (dropdown && menu && menu.classList.contains('open') && !dropdown.contains(e.target)) {
+        closeCategoriesDropdown(false);
+      }
+    });
 
     function scrollRow(btn, direction) {
       const scroller = btn.parentElement.querySelector('.row-scroller');
@@ -4487,6 +4631,7 @@
       // Restrict focus to the topmost open modal or screen
       const modalPriority = [
         'exit-modal',
+        'categories-dropdown-menu',
         'pin-modal',
         'restricted-modal',
         'photo-player-modal',
@@ -4669,9 +4814,13 @@
       } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
         if (tag === 'INPUT') return;
         // Map Android TV Back button to close active modals or prompt Exit
+        const catMenu = document.getElementById('categories-dropdown-menu');
         if (document.getElementById('exit-modal').classList.contains('open')) {
           e.preventDefault();
           closeExitModal();
+        } else if (catMenu && catMenu.classList.contains('open')) {
+          e.preventDefault();
+          closeCategoriesDropdown(true);
         } else if (document.getElementById('pin-modal').classList.contains('open')) {
           e.preventDefault();
           closePinModal();
