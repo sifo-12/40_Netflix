@@ -2272,6 +2272,107 @@
       opacity: 1;
       transform: translate(-50%, -50%) scale(1.05);
     }
+
+    /* Exit App Button & Confirmation Modal */
+    .exit-app-btn {
+      border-color: rgba(229, 9, 20, 0.55) !important;
+      background: rgba(229, 9, 20, 0.14) !important;
+      color: #fff !important;
+    }
+    .exit-app-btn:hover,
+    .exit-app-btn.tv-focusable:focus {
+      background: #e50914 !important;
+      border-color: #e50914 !important;
+      box-shadow: 0 0 18px rgba(229, 9, 20, 0.95) !important;
+      color: #fff !important;
+    }
+    .gate-exit-wrap {
+      margin-top: 1.6rem;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      z-index: 5;
+    }
+    #exit-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 12000;
+      padding: 1.5rem;
+    }
+    #exit-modal.open {
+      display: flex;
+    }
+    .exit-dialog-box {
+      background: linear-gradient(145deg, #1b1b1b, #111);
+      border: 1px solid rgba(229, 9, 20, 0.5);
+      border-radius: 14px;
+      padding: 2rem 2.2rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .exit-dialog-box h3 {
+      margin: 0 0 0.6rem;
+      font-size: 1.45rem;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+    .exit-dialog-box p {
+      margin: 0 0 1.6rem;
+      color: #bbb;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+    .exit-dialog-actions {
+      display: flex;
+      gap: 0.9rem;
+      justify-content: center;
+    }
+    .exit-dialog-actions button {
+      flex: 1;
+      padding: 0.75rem 1.2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+    }
+    #exit-confirm-btn {
+      background: #e50914;
+      color: #fff;
+    }
+    #exit-confirm-btn:hover,
+    #exit-confirm-btn.tv-focusable:focus {
+      background: #ff1a25;
+      transform: scale(1.04);
+      box-shadow: 0 0 18px rgba(229, 9, 20, 0.95);
+      outline: none;
+    }
+    #exit-cancel-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    #exit-cancel-btn:hover,
+    #exit-cancel-btn.tv-focusable:focus {
+      background: rgba(255, 255, 255, 0.24);
+      transform: scale(1.04);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.65);
+      outline: none;
+    }
+    @media (max-width: 768px) {
+      .exit-app-btn {
+        padding: 0.35rem 0.6rem !important;
+        font-size: 0.78rem !important;
+      }
+    }
   </style>
 </head>
 
@@ -2404,6 +2505,9 @@
         <button class="btn-auth-primary" onclick="promptMoranUnlockFromRestricted()">Unlock Moran</button>
       </div>
     </div>
+    <div class="gate-exit-wrap">
+      <button class="switch-profile-btn exit-app-btn" id="gate-exit-btn" onclick="openExitModal()" title="Exit MORANFLIX">⏻ Exit App</button>
+    </div>
   </div>
 
   <!-- 3. Navbar -->
@@ -2424,6 +2528,7 @@
         <span class="switch-profile-name" id="nav-profile-name">Guest</span>
         <span class="switch-caret">▾</span>
       </button>
+      <button class="switch-profile-btn exit-app-btn" id="nav-exit-btn" onclick="openExitModal()" title="Exit MORANFLIX">⏻ Exit</button>
     </div>
   </header>
 
@@ -2555,6 +2660,18 @@
         <div class="photo-controls-right">
           <span style="font-size: 0.82rem; color: #888;">Use ← → arrow keys or Space</span>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Exit App Confirmation Modal -->
+  <div id="exit-modal" role="dialog" aria-modal="true" aria-labelledby="exit-modal-title">
+    <div class="exit-dialog-box">
+      <h3 id="exit-modal-title">Exit MORANFLIX?</h3>
+      <p>Are you sure you want to close the app? Next time you open it, it will start from the welcome screen.</p>
+      <div class="exit-dialog-actions">
+        <button id="exit-confirm-btn" onclick="confirmExitApp()">Yes, Exit</button>
+        <button id="exit-cancel-btn" onclick="closeExitModal()">Cancel</button>
       </div>
     </div>
   </div>
@@ -4274,6 +4391,7 @@
     function getVisibleFocusables() {
       // Restrict focus to the topmost open modal or screen
       const modalPriority = [
+        'exit-modal',
         'pin-modal',
         'restricted-modal',
         'photo-player-modal',
@@ -4427,8 +4545,11 @@
           return;
         }      } else if (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack') {
         if (tag === 'INPUT') return;
-        // Map Android TV Back button to close active modals
-        if (document.getElementById('pin-modal').classList.contains('open')) {
+        // Map Android TV Back button to close active modals or prompt Exit
+        if (document.getElementById('exit-modal').classList.contains('open')) {
+          e.preventDefault();
+          closeExitModal();
+        } else if (document.getElementById('pin-modal').classList.contains('open')) {
           e.preventDefault();
           closePinModal();
         } else if (document.getElementById('restricted-modal').classList.contains('open')) {
@@ -4443,9 +4564,45 @@
         } else if (document.getElementById('series-modal').classList.contains('open')) {
           e.preventDefault();
           closeSeriesModal();
+        } else {
+          e.preventDefault();
+          openExitModal();
         }
       }
     });
+
+    function openExitModal() {
+      const modal = document.getElementById('exit-modal');
+      if (!modal) return;
+      modal.classList.add('open');
+      setTimeout(() => {
+        const cancelBtn = document.getElementById('exit-cancel-btn');
+        if (cancelBtn) cancelBtn.focus({ preventScroll: true });
+      }, 40);
+    }
+
+    function closeExitModal() {
+      const modal = document.getElementById('exit-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function confirmExitApp() {
+      closeExitModal();
+      if (window.MoranflixAndroid && typeof window.MoranflixAndroid.exitApp === 'function') {
+        window.MoranflixAndroid.exitApp();
+        return;
+      }
+      // Web / Mobile fallback: reset back to initial landing screen before profile selection
+      const intro = document.getElementById('intro-screen');
+      const stage = document.getElementById('logo-animation-stage');
+      const startBtn = document.getElementById('start-experience-btn');
+      const gate = document.getElementById('profile-gate');
+      if (intro) intro.classList.remove('fade-out');
+      if (stage) stage.style.display = '';
+      if (startBtn) startBtn.style.display = '';
+      if (gate) gate.classList.remove('hidden');
+      try { window.close(); } catch (_) {}
+    }
 
     // Auto-focus first available element periodically when modals open
     setInterval(() => {
