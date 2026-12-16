@@ -4592,16 +4592,14 @@
         window.MoranflixAndroid.exitApp();
         return;
       }
-      // Web / Mobile fallback: reset back to initial landing screen before profile selection
-      const intro = document.getElementById('intro-screen');
-      const stage = document.getElementById('logo-animation-stage');
-      const startBtn = document.getElementById('start-experience-btn');
-      const gate = document.getElementById('profile-gate');
-      if (intro) intro.classList.remove('fade-out');
-      if (stage) stage.style.display = '';
-      if (startBtn) startBtn.style.display = '';
-      if (gate) gate.classList.remove('hidden');
+      // Fallback trigger intercepted natively by Android WebViewClient.shouldOverrideUrlLoading
+      if (/Android|Chromecast|wv/i.test(navigator.userAgent)) {
+        window.location.href = 'moranflix://exit';
+        return;
+      }
+      // Desktop / Mobile browser fallback
       try { window.close(); } catch (_) {}
+      document.body.innerHTML = '<div style="position:fixed;inset:0;background:#141414;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:2rem;"><h2 style="color:#e50914;margin-bottom:0.6rem;">MORANFLIX Closed</h2><p style="color:#aaa;">You can now close this browser tab.</p></div>';
     }
 
     // Auto-focus first available element periodically when modals open
