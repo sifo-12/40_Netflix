@@ -2507,6 +2507,13 @@
         font-size: 0.78rem !important;
       }
     }
+
+    .tv-player-ctrl {
+      display: none;
+    }
+    body.is-android-tv .tv-player-ctrl {
+      display: inline-flex;
+    }
   </style>
 </head>
 
@@ -2749,6 +2756,9 @@
       <div class="modal-controls">
         <button class="btn-modal" id="player-watched-btn" onclick="toggleActiveClipWatched()">✓ Watched</button>
         <button class="btn-modal" id="player-fav-btn" onclick="toggleActiveClipFavorite()">♡ Favorite</button>
+        <button class="btn-modal tv-player-ctrl" id="player-back10-btn" onclick="sendTvPlayerTransport('back10')">⏪ -10s</button>
+        <button class="btn-modal tv-player-ctrl" id="player-playpause-btn" onclick="sendTvPlayerTransport('playpause')">⏯ Pause</button>
+        <button class="btn-modal tv-player-ctrl" id="player-fwd10-btn" onclick="sendTvPlayerTransport('fwd10')">+10s ⏩</button>
         <button class="btn-modal" id="player-restart-btn" onclick="restartActiveClip()">↺ Restart</button>
         <button class="btn-modal" id="next-clip-btn" onclick="playNextInQueue()">Next Clip ⏭</button>
         <button class="btn-modal" id="player-fullscreen-btn" onclick="togglePlayerFullscreen()">⛶ Fullscreen</button>
@@ -4517,6 +4527,21 @@
         if (topBtn) topBtn.focus({ preventScroll: true });
       }
       resetPlayerIdleTimer();
+    }
+
+    if (window.MoranflixAndroid && typeof window.MoranflixAndroid.sendPlayerKey === 'function') {
+      document.body.classList.add('is-android-tv');
+    }
+
+    function sendTvPlayerTransport(action) {
+      const vf = document.getElementById('video-frame');
+      if (vf) {
+        vf.focus({ preventScroll: true });
+      }
+      if (window.MoranflixAndroid && typeof window.MoranflixAndroid.sendPlayerKey === 'function') {
+        window.MoranflixAndroid.sendPlayerKey(action);
+      }
+      showNetflixHud(false);
     }
 
     function restartActiveClip() {
