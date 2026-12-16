@@ -2607,8 +2607,6 @@
       description: "Four decades of unforgettable moments, laughter, and love. Friends and family from around the world gather for one iconic birthday special."
     };
 
-    const BUILTIN_DRIVE_INDEX = {};
-
     /* =========================================
        FAVORITES & WATCHED STATE (PER PROFILE)
        ========================================= */
@@ -3389,7 +3387,7 @@
       }
 
       const cachedIndex = getCachedIndex();
-      const initialIndex = { ...BUILTIN_DRIVE_INDEX, ...(cachedIndex || {}) };
+      const initialIndex = cachedIndex || {};
       if (localCsv || localProfiles || tripJsonData) {
         applyState(localProfiles, localCsv, initialIndex);
       }
@@ -3400,7 +3398,7 @@
         const payload = await res.json();
 
         const rawIndex = payload.index ? payload.index : payload;
-        const mergedIndex = { ...BUILTIN_DRIVE_INDEX, ...rawIndex };
+        const mergedIndex = rawIndex;
         const finalProfiles = localProfiles || payload.profiles || null;
         const finalCsv = localCsv || payload.csv || null;
 
