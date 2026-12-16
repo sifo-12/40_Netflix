@@ -1947,42 +1947,6 @@
       position: relative;
     }
 
-    .player-bottom-bar {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.8rem;
-      padding: 1.8rem 2rem 1.1rem;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.78) 65%, transparent 100%);
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-
-    #player-modal.hud-hidden .player-bottom-bar {
-      opacity: 0;
-      transform: translateY(14px);
-      pointer-events: none;
-    }
-
-    .player-bottom-left,
-    .player-bottom-right {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      flex-wrap: wrap;
-    }
-
-    .player-hud-hint {
-      color: #aaa;
-      font-size: 0.84rem;
-    }
-
     #video-frame.tv-focusable:focus {
       outline: 2px solid rgba(229, 9, 20, 0.85) !important;
       outline-offset: -2px;
@@ -1991,12 +1955,6 @@
     @media (max-width: 768px) {
       #player-modal .modal-header {
         padding: 0.75rem 1rem 1.2rem;
-      }
-      .player-bottom-bar {
-        padding: 1.2rem 1rem 0.75rem;
-      }
-      .player-hud-hint {
-        display: none;
       }
     }
 
@@ -2730,17 +2688,6 @@
         <div class="player-poster-play-btn">▶</div>
       </div>
       <iframe id="video-frame" allow="autoplay; fullscreen" allowfullscreen></iframe>
-      <div class="player-bottom-bar" id="player-bottom-bar">
-        <div class="player-bottom-left">
-          <button class="btn-modal" id="player-bottom-restart-btn" onclick="restartActiveClip()">↺ Restart</button>
-          <button class="btn-modal" id="player-bottom-next-btn" onclick="playNextInQueue()">Next Clip ⏭</button>
-          <span class="player-hud-hint">Use ▲ ▼ to switch bars • Controls auto-hide in 3s</span>
-        </div>
-        <div class="player-bottom-right">
-          <button class="btn-modal" id="player-bottom-fullscreen-btn" onclick="togglePlayerFullscreen()">⛶ Fullscreen</button>
-          <button class="btn-modal btn-close" id="player-bottom-close-btn" onclick="closePlayerModal()">✕ Close</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -4361,10 +4308,8 @@
       activePlaylist = queue;
       activeQueueIndex = startIndex;
 
-      const nextLabel = isSeriesPlayback ? 'Next Episode ⏭' : 'Next Clip ⏭';
-      document.getElementById('next-clip-btn').textContent = nextLabel;
-      const bottomNextBtn = document.getElementById('player-bottom-next-btn');
-      if (bottomNextBtn) bottomNextBtn.textContent = nextLabel;
+      const nextBtn = document.getElementById('next-clip-btn');
+      nextBtn.textContent = isSeriesPlayback ? 'Next Episode ⏭' : 'Next Clip ⏭';
 
       loadActiveClip();
       document.getElementById('player-modal').classList.add('open');
@@ -4404,34 +4349,29 @@
 
     let playerHudTimer = null;
 
-    function showNetflixHud(keepFocused) {
+    function resetPlayerIdleTimer() {
       const modal = document.getElementById('player-modal');
       if (!modal || !modal.classList.contains('open')) return;
-      modal.classList.remove('hud-hidden');
-      if (keepFocused) {
-        const active = document.activeElement;
-        if (!active || active === document.body || active.id === 'video-frame') {
-          const bottomRestart = document.getElementById('player-bottom-restart-btn');
-          if (bottomRestart) bottomRestart.focus({ preventScroll: true });
-        }
-      }
       clearTimeout(playerHudTimer);
       playerHudTimer = setTimeout(() => {
-        if (modal.classList.contains('open')) {
-          modal.classList.add('hud-hidden');
+        if (!modal.classList.contains('open')) return;
+        modal.classList.add('hud-hidden');
+        const vf = document.getElementById('video-frame');
+        if (document.activeElement === vf && vf) {
+          vf.blur();
         }
       }, 3000);
     }
 
-    function restartActiveClip() {
-      const vf = document.getElementById('video-frame');
-      if (vf && pendingEmbedUrl) {
-        vf.src = '';
-        setTimeout(() => {
-          vf.src = pendingEmbedUrl;
-        }, 60);
+    function showNetflixHud(focusTopBar) {
+      const modal = document.getElementById('player-modal');
+      if (!modal || !modal.classList.contains('open')) return;
+      modal.classList.remove('hud-hidden');
+      if (focusTopBar) {
+        const topBtn = document.getElementById('player-watched-btn') || document.querySelector('#player-top-bar .btn-close');
+        if (topBtn) topBtn.focus({ preventScroll: true });
       }
-      showNetflixHud(false);
+      resetPlayerIdleTimer();
     }
 
     function startVideoPlayback() {
@@ -4445,8 +4385,8 @@
       vf.src = pendingEmbedUrl;
       showNetflixHud(true);
       setTimeout(() => {
-        const bottomRestart = document.getElementById('player-bottom-restart-btn');
-        if (bottomRestart) bottomRestart.focus({ preventScroll: true });
+        const topBtn = document.getElementById('player-watched-btn') || document.querySelector('#player-top-bar .btn-close');
+        if (topBtn) topBtn.focus({ preventScroll: true });
       }, 150);
     }
 
@@ -4486,6 +4426,12 @@
           showNetflixHud(false);
         }
       }, { passive: true });
+    });
+
+    window.addEventListener('blur', () => {
+      if (document.getElementById('player-modal').classList.contains('open')) {
+        resetPlayerIdleTimer();
+      }
     });
 
     window.addEventListener('scroll', () => {
@@ -4678,11 +4624,28 @@
       const playerOpen = document.getElementById('player-modal').classList.contains('open');
 
       if (playerOpen) {
+        const inDriveFrame = document.activeElement && document.activeElement.id === 'video-frame';
+        const isBackKey = (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack');
+
+        if (inDriveFrame) {
+          if (isBackKey) {
+            e.preventDefault();
+            showNetflixHud(true);
+            return;
+          }
+          // Let D-pad & Enter interact with Google Drive's player controls and reset the 3s auto-hide timer
+          resetPlayerIdleTimer();
+          return;
+        }
+
         const wasHidden = document.getElementById('player-modal').classList.contains('hud-hidden');
-        showNetflixHud(true);
         if (wasHidden && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
           e.preventDefault();
+          showNetflixHud(true);
           return;
+        }
+        if (!isBackKey) {
+          showNetflixHud(false);
         }
       }
 
