@@ -4644,6 +4644,11 @@
 
     function closePlayerModal() {
       clearTimeout(playerHudTimer);
+      if (document.fullscreenElement) {
+        try { document.exitFullscreen(); } catch (_) {}
+      } else if (document.webkitFullscreenElement) {
+        try { document.webkitExitFullscreen(); } catch (_) {}
+      }
       const modal = document.getElementById('player-modal');
       modal.classList.remove('open');
       modal.classList.remove('hud-hidden');
@@ -4714,7 +4719,7 @@
         } else if (document.getElementById('restricted-modal').classList.contains('open')) {
           closeRestrictedModal();
         } else if (document.getElementById('player-modal').classList.contains('open')) {
-          closePlayerModal();
+          // Handled by the two-step Back handler in the main TV keydown listener
         } else if (document.getElementById('series-modal').classList.contains('open')) {
           closeSeriesModal();
         } else if (searchQuery.trim().length > 0) {
@@ -4877,29 +4882,40 @@
       const playerOpen = document.getElementById('player-modal').classList.contains('open');
 
       if (playerOpen) {
+        const modal = document.getElementById('player-modal');
         const inDriveFrame = document.activeElement && document.activeElement.id === 'video-frame';
-        const isBackKey = (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack');
+        const isBackKey = (e.key === 'Backspace' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.key === 'Escape');
+        const wasHidden = modal.classList.contains('hud-hidden');
 
-        if (inDriveFrame) {
-          if (isBackKey) {
-            e.preventDefault();
+        if (isBackKey) {
+          e.preventDefault();
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            try {
+              if (document.exitFullscreen) document.exitFullscreen();
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            } catch (_) {}
             showNetflixHud(true);
             return;
           }
-          // Let D-pad & Enter interact with Google Drive's player controls and reset the 3s auto-hide timer
+          if (inDriveFrame || wasHidden) {
+            showNetflixHud(true);
+            return;
+          }
+          closePlayerModal();
+          return;
+        }
+
+        if (inDriveFrame) {
           resetPlayerIdleTimer();
           return;
         }
 
-        const wasHidden = document.getElementById('player-modal').classList.contains('hud-hidden');
         if (wasHidden && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
           e.preventDefault();
           showNetflixHud(true);
           return;
         }
-        if (!isBackKey) {
-          showNetflixHud(false);
-        }
+        showNetflixHud(false);
       }
 
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
