@@ -2749,6 +2749,7 @@
       <div class="modal-controls">
         <button class="btn-modal" id="player-watched-btn" onclick="toggleActiveClipWatched()">✓ Watched</button>
         <button class="btn-modal" id="player-fav-btn" onclick="toggleActiveClipFavorite()">♡ Favorite</button>
+        <button class="btn-modal" id="player-restart-btn" onclick="restartActiveClip()">↺ Restart</button>
         <button class="btn-modal" id="next-clip-btn" onclick="playNextInQueue()">Next Clip ⏭</button>
         <button class="btn-modal" id="player-fullscreen-btn" onclick="togglePlayerFullscreen()">⛶ Fullscreen</button>
         <button class="btn-modal btn-close" onclick="closePlayerModal()">✕ Close</button>
@@ -4516,6 +4517,17 @@
         if (topBtn) topBtn.focus({ preventScroll: true });
       }
       resetPlayerIdleTimer();
+    }
+
+    function restartActiveClip() {
+      const vf = document.getElementById('video-frame');
+      if (vf && pendingEmbedUrl) {
+        vf.src = '';
+        setTimeout(() => {
+          vf.src = pendingEmbedUrl;
+        }, 60);
+      }
+      showNetflixHud(false);
     }
 
     function startVideoPlayback() {
